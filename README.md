@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Arta — Tracking Keuangan Pribadi
 
-## Getting Started
+Arta adalah aplikasi pencatat keuangan pribadi berbahasa Indonesia yang cepat, ringan, dan mendukung mode gelap serta instalasi PWA.
 
-First, run the development server:
+## Fitur Utama
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Catat Cepat (Quick Input)**: Tulis transaksi seperti `kopi 25rb gopay`, `+gaji 8jt bca`, atau `tf 500rb bca ke cash` dan sistem otomatis mengenali nominal, tipe, dompet, serta kategori.
+- **Multi-Dompet & Transfer**: Kelola Tunai, Rekening Bank, dan E-Wallet dengan perhitungan saldo real-time.
+- **Rekonsiliasi Saldo**: Cocokkan saldo aktual dompet; selisih kurang otomatis tercatat sebagai kategori *Lupa Dicatat*.
+- **Anggaran Bulanan**: Tetapkan batas anggaran per kategori dan pantau sisa aman harian.
+- **Laporan & Grafik**: Ringkasan arus kas, grafik donat kategori pengeluaran, dan tren harian dengan filter periode fleksibel (termasuk *Sejak Gajian Terakhir*).
+- **PWA & Dark Mode**: Nyaman digunakan di ponsel maupun desktop.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Menjalankan Secara Lokal
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Instal dependensi:
+   ```bash
+   bun install
+   ```
+2. Dorong skema database ke SQLite lokal:
+   ```bash
+   bun run db:push
+   ```
+3. Jalankan server pengembangan:
+   ```bash
+   bun run dev
+   ```
+4. Jalankan pengujian unit dan integrasi:
+   ```bash
+   bun run test
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy ke Vercel + Turso
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Buat Database Turso**:
+   - Instal Turso CLI dan login: `turso auth login`
+   - Buat database baru: `turso db create arta-db`
+   - Ambil URL database: `turso db show arta-db --url`
+   - Buat token autentikasi: `turso db tokens create arta-db`
+2. **Dorong Skema ke Turso**:
+   - Atur `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` di `.env` atau shell, lalu jalankan:
+     ```bash
+     bun run db:push
+     ```
+3. **Deploy ke Vercel**:
+   - Hubungkan repositori ke proyek Vercel baru.
+   - Tambahkan Environment Variables di Vercel:
+     - `TURSO_DATABASE_URL`
+     - `TURSO_AUTH_TOKEN`
+   - Klik **Deploy**.
