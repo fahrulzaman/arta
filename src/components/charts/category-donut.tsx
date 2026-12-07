@@ -44,7 +44,7 @@ export function CategoryDonut({
   if (items.length === 0 || totalExpense <= 0) {
     return (
       <div className="flex flex-col items-center justify-center py-8 text-center">
-        <div className="relative flex h-40 w-40 items-center justify-center rounded-full border-[16px] border-surface-muted">
+        <div className="relative flex h-40 w-40 items-center justify-center rounded-full border-16 border-surface-muted">
           <span className="text-xs text-muted">Belum ada data</span>
         </div>
         <p className="mt-3 text-sm text-muted">
@@ -137,7 +137,7 @@ export function CategoryDonut({
         </div>
       </div>
 
-      <div className="grid w-full grid-cols-1 gap-1 sm:max-w-[260px]">
+      <div className="grid w-full grid-cols-1 gap-1 sm:max-w-64">
         {items.slice(0, 6).map((item) => {
           const isActive = activeId === item.categoryId;
           return (

@@ -114,7 +114,7 @@ export function AppShell({
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Desktop Left Sidebar */}
-      <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-64 md:flex-col md:border-r-2 md:border-dashed md:border-border md:bg-sidebar">
+      <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-64 md:flex-col md:border-r md:border-dashed md:border-border md:bg-sidebar">
         <div className="flex h-16 items-center justify-between px-4">
           <Link href="/" className="cursor-pointer">
             <ArtaLogo size="sm" />
@@ -127,10 +127,10 @@ export function AppShell({
                 ? "Aktifkan mode terang"
                 : "Aktifkan mode gelap"
             }
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-border bg-surface text-muted transition-colors hover:border-primary hover:text-primary-dark"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-primary hover:text-primary-dark"
           >
-            <Sun className="hidden h-4 w-4 stroke-[1.75] dark:block" />
-            <Moon className="block h-4 w-4 stroke-[1.75] dark:hidden" />
+            <Sun className="hidden h-4 w-4 stroke-[1.5] dark:block" />
+            <Moon className="block h-4 w-4 stroke-[1.5] dark:hidden" />
           </button>
         </div>
 
@@ -138,19 +138,19 @@ export function AppShell({
           <button
             type="button"
             onClick={() => openQuickEntry({})}
-            className="flip-btn-gold flex h-11 w-full cursor-pointer items-center justify-between px-4 text-sm"
+            className="flip-btn-gold flex h-10 w-full cursor-pointer items-center justify-between px-4 text-sm"
           >
             <span className="flex items-center gap-2">
-              <Plus className="h-4 w-4 stroke-[2]" />
+              <Plus className="h-4 w-4 stroke-[1.5]" />
               Catat transaksi
             </span>
-            <kbd className="rounded-full border border-[#123332]/25 bg-white/50 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#123332]">
+            <kbd className="rounded-md border border-[#123332]/20 bg-white/55 px-1.5 py-0.5 font-mono text-xs font-medium text-[#123332]">
               N
             </kbd>
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1.5 px-3" aria-label="Navigasi samping">
+        <nav className="flex-1 space-y-1 px-3" aria-label="Navigasi samping">
           {DESKTOP_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
@@ -158,14 +158,14 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex h-10 cursor-pointer items-center gap-3 rounded-full px-3.5 text-sm font-medium transition-colors ${
+                className={`flex h-9 cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
                   active
-                    ? "border-2 border-primary/40 bg-surface text-primary-dark shadow-[var(--shadow-card)] dark:text-primary"
-                    : "border-2 border-transparent text-foreground-secondary hover:bg-surface/70 hover:text-foreground"
+                    ? "border border-border bg-surface text-foreground shadow-[var(--shadow-control)]"
+                    : "border border-transparent text-foreground-secondary hover:bg-surface/70 hover:text-foreground"
                 }`}
               >
                 <Icon
-                  className={`h-4 w-4 shrink-0 stroke-[1.75] ${
+                  className={`h-4 w-4 shrink-0 stroke-[1.5] ${
                     active ? "text-primary" : "text-muted"
                   }`}
                 />
@@ -175,12 +175,12 @@ export function AppShell({
           })}
         </nav>
 
-        <div className="border-t-2 border-dashed border-border p-3">
+        <div className="border-t border-dashed border-border p-3">
           <Link
             href="/settings"
-            className="flex cursor-pointer items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-surface"
+            className="flex cursor-pointer items-center gap-3 rounded-xl p-2 transition-colors hover:bg-surface"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-primary/40 bg-cream text-xs font-bold text-primary-dark">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-cream text-xs font-semibold text-primary-dark dark:text-primary">
               {initials || "AR"}
             </span>
             <div className="min-w-0 flex-1">
@@ -194,7 +194,7 @@ export function AppShell({
       </aside>
 
       {/* Mobile Top Bar */}
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b-2 border-dashed border-border bg-surface/95 px-4 backdrop-blur-sm md:hidden">
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-dashed border-border bg-surface/95 px-4 backdrop-blur-sm md:hidden">
         <Link href="/" className="cursor-pointer">
           <ArtaLogo size="sm" />
         </Link>
@@ -207,28 +207,28 @@ export function AppShell({
                 ? "Aktifkan mode terang"
                 : "Aktifkan mode gelap"
             }
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-border bg-cream text-muted transition-colors hover:border-primary hover:text-foreground"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-cream text-muted transition-colors hover:border-primary hover:text-foreground"
           >
-            <Sun className="hidden h-4 w-4 stroke-[1.75] dark:block" />
-            <Moon className="block h-4 w-4 stroke-[1.75] dark:hidden" />
+            <Sun className="hidden h-4 w-4 stroke-[1.5] dark:block" />
+            <Moon className="block h-4 w-4 stroke-[1.5] dark:hidden" />
           </button>
           <Link
             href="/settings"
             aria-label="Pengaturan"
-            className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 transition-colors ${
+            className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border transition-colors ${
               isActive("/settings")
                 ? "border-primary bg-primary-bg text-primary-dark"
                 : "border-border bg-cream text-muted hover:border-primary hover:text-foreground"
             }`}
           >
-            <Settings className="h-4 w-4 stroke-[1.75]" />
+            <Settings className="h-4 w-4 stroke-[1.5]" />
           </Link>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="pb-24 md:pb-12 md:pl-64">
-        <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </div>
       </main>
@@ -236,7 +236,7 @@ export function AppShell({
       {/* Mobile Fixed Bottom Navigation */}
       <nav
         aria-label="Navigasi utama"
-        className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-dashed border-border bg-surface/95 backdrop-blur-sm md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-dashed border-border bg-surface/95 backdrop-blur-sm md:hidden"
       >
         <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-center px-2">
           <MobileNavItem
@@ -256,9 +256,9 @@ export function AppShell({
               type="button"
               onClick={() => openQuickEntry({})}
               aria-label="Catat transaksi baru"
-              className="flip-btn-gold flex h-12 w-12 cursor-pointer items-center justify-center"
+              className="flip-btn-gold flex h-12 w-12 cursor-pointer items-center justify-center !rounded-full"
             >
-              <Plus className="h-5 w-5 stroke-[2.25]" />
+              <Plus className="h-5 w-5 stroke-[1.75]" />
             </button>
           </div>
           <MobileNavItem
@@ -305,11 +305,11 @@ function MobileNavItem({
   return (
     <Link
       href={href}
-      className={`flex cursor-pointer flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium transition-colors ${
+      className={`flex cursor-pointer flex-col items-center justify-center gap-1 py-1 text-xs font-medium transition-colors ${
         active ? "text-primary-dark dark:text-primary" : "text-muted hover:text-foreground"
       }`}
     >
-      <Icon className="h-4 w-4 stroke-[1.75]" />
+      <Icon className="h-4 w-4 stroke-[1.5]" />
       <span>{label}</span>
     </Link>
   );

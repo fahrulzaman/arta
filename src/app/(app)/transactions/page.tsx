@@ -37,11 +37,11 @@ interface CategoryOption {
 }
 
 const PERIOD_OPTIONS: Array<{ value: PeriodPreset; label: string }> = [
-  { value: "this_month", label: "Bulan Ini" },
-  { value: "since_last_income", label: "Sejak Pemasukan Terakhir" },
-  { value: "last_30_days", label: "30 Hari" },
-  { value: "last_7_days", label: "7 Hari" },
-  { value: "last_month", label: "Bulan Lalu" },
+  { value: "this_month", label: "Bulan ini" },
+  { value: "since_last_income", label: "Sejak pemasukan terakhir" },
+  { value: "last_30_days", label: "30 hari" },
+  { value: "last_7_days", label: "7 hari" },
+  { value: "last_month", label: "Bulan lalu" },
   { value: "custom", label: "Custom" },
 ];
 
@@ -270,7 +270,7 @@ function TransaksiContent() {
     <div className="space-y-6">
       <div className="flip-divider flex flex-wrap items-end justify-between gap-4 pb-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Riwayat transaksi
           </h1>
           <p className="mt-1 text-sm text-muted">
@@ -282,7 +282,7 @@ function TransaksiContent() {
           download
           className="flip-btn-secondary inline-flex h-10 cursor-pointer items-center gap-2 px-4 text-sm"
         >
-          <Download className="h-4 w-4 stroke-[1.75] text-primary" />
+          <Download className="h-4 w-4 stroke-[1.5] text-primary" />
           Ekspor CSV
         </a>
       </div>
@@ -290,7 +290,7 @@ function TransaksiContent() {
       {/* Filter Bar */}
       <div className="flip-card space-y-3 p-4">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 stroke-[1.75] text-muted" />
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 stroke-[1.5] text-muted" />
           <input
             type="text"
             value={q}
@@ -306,10 +306,10 @@ function TransaksiContent() {
               key={opt.value || "all"}
               type="button"
               onClick={() => setType(opt.value)}
-              className={`h-9 cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors ${
+              className={`h-9 cursor-pointer rounded-lg px-3 text-xs font-medium transition-colors ${
                 type === opt.value
-                  ? "bg-primary text-white shadow-[var(--shadow-teal)]"
-                  : "border-2 border-border bg-cream text-foreground-secondary hover:border-primary"
+                  ? "bg-primary-dark text-white dark:bg-primary dark:text-[#0e1c1c]"
+                  : "border border-border bg-surface text-foreground-secondary hover:border-primary/50 hover:bg-primary-bg"
               }`}
             >
               {opt.label}
@@ -321,10 +321,10 @@ function TransaksiContent() {
           <select
             value={walletId}
             onChange={(e) => setWalletId(e.target.value)}
-            aria-label="Filter Dompet"
-            className="rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--accent)] focus:outline-none"
+            aria-label="Filter dompet"
+            className="flip-input h-10 px-3 text-sm"
           >
-            <option value="">Semua Dompet</option>
+            <option value="">Semua dompet</option>
             {wallets.map((w) => (
               <option key={w.id} value={w.id}>
                 {w.name}
@@ -335,10 +335,10 @@ function TransaksiContent() {
           <select
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
-            aria-label="Filter Kategori"
-            className="rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--accent)] focus:outline-none"
+            aria-label="Filter kategori"
+            className="flip-input h-10 px-3 text-sm"
           >
-            <option value="">Semua Kategori</option>
+            <option value="">Semua kategori</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -349,8 +349,8 @@ function TransaksiContent() {
           <select
             value={preset}
             onChange={(e) => setPreset(e.target.value as PeriodPreset)}
-            aria-label="Filter Periode"
-            className="rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--accent)] focus:outline-none"
+            aria-label="Filter periode"
+            className="flip-input h-10 px-3 text-sm"
           >
             {PERIOD_OPTIONS.map((p) => (
               <option key={p.value} value={p.value}>
@@ -363,25 +363,25 @@ function TransaksiContent() {
         {preset === "custom" && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs text-[var(--muted)]">
-                Dari Tanggal
+              <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
+                Dari tanggal
               </label>
               <input
                 type="date"
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                className="flip-input h-10 w-full px-3 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-[var(--muted)]">
-                Sampai Tanggal
+              <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
+                Sampai tanggal
               </label>
               <input
                 type="date"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                className="flip-input h-10 w-full px-3 text-sm"
               />
             </div>
           </div>
@@ -389,7 +389,7 @@ function TransaksiContent() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-400">
+        <div className="rounded-xl border border-coral/35 bg-coral/10 px-4 py-3 text-sm font-medium text-coral-dark dark:text-coral-light">
           {error}
         </div>
       )}
@@ -397,15 +397,15 @@ function TransaksiContent() {
       {/* List */}
       {loading ? (
         <div className="flip-card p-8 text-center text-sm text-muted">
-          Memuat riwayat transaksi...
+          Memuat riwayat transaksi
         </div>
       ) : groupedTransactions.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
-          <p className="text-sm font-medium text-[var(--foreground)]">
+        <div className="flip-card p-10 text-center">
+          <p className="text-sm font-medium text-foreground">
             Belum ada transaksi yang cocok
           </p>
-          <p className="mt-1 text-xs text-[var(--muted)]">
-            Coba ubah filter atau catat transaksi baru.
+          <p className="mt-1 text-xs text-muted">
+            Coba ubah filter atau catat transaksi baru
           </p>
         </div>
       ) : (
@@ -413,10 +413,10 @@ function TransaksiContent() {
           {groupedTransactions.map((group) => (
             <div
               key={group.date}
-              className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
+              className="flip-card overflow-hidden"
             >
-              <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5">
-                <span className="text-xs font-semibold text-[var(--foreground)]">
+              <div className="flex items-center justify-between border-b border-border bg-surface-muted px-4 py-3">
+                <span className="text-xs font-semibold text-foreground">
                   {getDateLabel(group.date, dateBounds)}
                 </span>
                 <span
@@ -433,7 +433,7 @@ function TransaksiContent() {
                 </span>
               </div>
 
-              <div className="divide-y divide-[var(--border)]">
+              <div className="divide-y divide-border">
                 {group.items.map((tx) => {
                   const Icon =
                     tx.type === "transfer"
@@ -447,38 +447,44 @@ function TransaksiContent() {
                   return (
                     <div
                       key={tx.id}
-                      className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-[var(--surface-muted)]/60"
+                      className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-surface-muted/60"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-                          style={{
-                            backgroundColor: `${iconColor}20`,
-                            color: iconColor,
-                          }}
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted"
                         >
-                          <Icon className="h-5 w-5" />
+                          <Icon className="h-4 w-4 stroke-[1.5]" />
                         </div>
 
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="truncate text-sm font-medium text-[var(--foreground)]">
+                            <span
+                              className={`h-2 w-2 shrink-0 rounded-full ${
+                                tx.type === "transfer" ? "bg-sky" : ""
+                              }`}
+                              style={
+                                tx.type === "transfer"
+                                  ? undefined
+                                  : { backgroundColor: iconColor }
+                              }
+                            />
+                            <span className="truncate text-sm font-medium text-foreground">
                               {tx.type === "transfer"
                                 ? `${tx.walletName} → ${tx.toWalletName ?? "-"}`
                                 : tx.note || tx.categoryName || "Transaksi"}
                             </span>
                             {tx.isAdjustment && (
-                              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                              <span className="rounded-md bg-gold/20 px-2 py-0.5 text-xs font-medium text-gold-text">
                                 {tx.type === "expense"
-                                  ? "Lupa Dicatat"
+                                  ? "Lupa dicatat"
                                   : "Penyesuaian"}
                               </span>
                             )}
                           </div>
-                          <p className="truncate text-xs text-[var(--muted)]">
+                          <p className="truncate text-xs text-muted">
                             {tx.type === "transfer"
-                              ? tx.note || "Transfer Antar Dompet"
-                              : `${tx.categoryName ?? "Tanpa Kategori"} • ${tx.walletName}`}
+                              ? tx.note || "Transfer antar dompet"
+                              : `${tx.categoryName ?? "Tanpa kategori"} · ${tx.walletName}`}
                           </p>
                         </div>
                       </div>
@@ -490,7 +496,7 @@ function TransaksiContent() {
                               ? "text-primary-dark dark:text-primary"
                               : tx.type === "expense"
                               ? "text-coral-dark dark:text-coral-light"
-                              : "text-sky-600 dark:text-sky-400"
+                              : "text-sky"
                           }`}
                         >
                           {tx.type === "income"
@@ -521,9 +527,9 @@ function TransaksiContent() {
                               }}
                               title="Catat lagi"
                               aria-label="Catat lagi"
-                              className="cursor-pointer rounded-xl border border-transparent p-1.5 text-muted transition-colors hover:border-primary/40 hover:bg-primary-bg hover:text-primary-dark dark:hover:text-primary"
+                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
                             >
-                              <Copy className="h-4 w-4 stroke-[1.75]" />
+                              <Copy className="h-4 w-4 stroke-[1.5]" />
                             </button>
                           ) : null}
                           <button
@@ -531,18 +537,18 @@ function TransaksiContent() {
                             onClick={() => openEditModal(tx)}
                             title="Edit transaksi"
                             aria-label="Edit transaksi"
-                            className="cursor-pointer rounded-xl border border-transparent p-1.5 text-muted transition-colors hover:border-border hover:bg-cream hover:text-foreground"
+                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
                           >
-                            <Pencil className="h-4 w-4 stroke-[1.75]" />
+                            <Pencil className="h-4 w-4 stroke-[1.5]" />
                           </button>
                           <button
                             type="button"
                             onClick={() => setDeletingTx(tx)}
                             title="Hapus transaksi"
                             aria-label="Hapus transaksi"
-                            className="cursor-pointer rounded-xl border border-transparent p-1.5 text-muted transition-colors hover:border-coral/40 hover:bg-coral/10 hover:text-coral-dark dark:hover:text-coral-light"
+                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-coral/10 hover:text-coral-dark dark:hover:text-coral-light"
                           >
-                            <Trash2 className="h-4 w-4 stroke-[1.75]" />
+                            <Trash2 className="h-4 w-4 stroke-[1.5]" />
                           </button>
                         </div>
                       </div>
@@ -557,24 +563,30 @@ function TransaksiContent() {
 
       {/* Edit Modal */}
       {editingTx && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[var(--foreground)]">
-                Ubah Transaksi
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditingTx(null);
+          }}
+        >
+          <div className="flip-modal w-full max-w-md p-6">
+            <div className="flip-divider mb-4 flex items-center justify-between pb-3">
+              <h2 className="text-lg font-semibold text-foreground">
+                Ubah transaksi
               </h2>
               <button
                 type="button"
                 onClick={() => setEditingTx(null)}
-                className="rounded-lg p-1 text-[var(--muted)] hover:bg-[var(--surface-muted)]"
+                aria-label="Tutup"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
+                <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
                   Nominal (Rp)
                 </label>
                 <RupiahInput
@@ -586,13 +598,13 @@ function TransaksiContent() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
+                <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
                   Dompet
                 </label>
                 <select
                   value={editWalletId}
                   onChange={(e) => setEditWalletId(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                  className="flip-input h-10 w-full px-3 text-sm"
                 >
                   {wallets.map((w) => (
                     <option key={w.id} value={w.id}>
@@ -604,13 +616,13 @@ function TransaksiContent() {
 
               {editingTx.type === "transfer" ? (
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
-                    Dompet Tujuan
+                  <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
+                    Dompet tujuan
                   </label>
                   <select
                     value={editToWalletId}
                     onChange={(e) => setEditToWalletId(e.target.value)}
-                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                    className="flip-input h-10 w-full px-3 text-sm"
                   >
                     {wallets
                       .filter((w) => w.id !== editWalletId)
@@ -623,15 +635,15 @@ function TransaksiContent() {
                 </div>
               ) : (
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
+                  <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
                     Kategori
                   </label>
                   <select
                     value={editCategoryId}
                     onChange={(e) => setEditCategoryId(e.target.value)}
-                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                    className="flip-input h-10 w-full px-3 text-sm"
                   >
-                    <option value="">Tanpa Kategori</option>
+                    <option value="">Tanpa kategori</option>
                     {categories
                       .filter((c) => c.type === editingTx.type)
                       .map((c) => (
@@ -644,7 +656,7 @@ function TransaksiContent() {
               )}
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
+                <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
                   Tanggal
                 </label>
                 <input
@@ -652,19 +664,19 @@ function TransaksiContent() {
                   required
                   value={editDate}
                   onChange={(e) => setEditDate(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                  className="flip-input h-10 w-full px-3 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
+                <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
                   Catatan
                 </label>
                 <input
                   type="text"
                   value={editNote}
                   onChange={(e) => setEditNote(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                  className="flip-input h-10 w-full px-3 text-sm"
                 />
               </div>
 
@@ -672,16 +684,16 @@ function TransaksiContent() {
                 <button
                   type="button"
                   onClick={() => setEditingTx(null)}
-                  className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--foreground)]"
+                  className="flip-btn-secondary h-10 cursor-pointer px-4 text-sm"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                  className="flip-btn-teal h-10 cursor-pointer px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {savingEdit ? "Menyimpan..." : "Simpan"}
+                  {savingEdit ? "Menyimpan" : "Simpan"}
                 </button>
               </div>
             </form>
@@ -691,18 +703,23 @@ function TransaksiContent() {
 
       {/* Delete Confirmation */}
       {deletingTx && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xl">
-            <h2 className="text-lg font-bold text-[var(--foreground)]">
-              Hapus Transaksi?
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDeletingTx(null);
+          }}
+        >
+          <div className="flip-modal w-full max-w-sm p-6">
+            <h2 className="text-lg font-semibold text-foreground">
+              Hapus transaksi?
             </h2>
-            <p className="mt-2 text-sm text-[var(--muted)]">
+            <p className="mt-2 text-sm text-muted">
               Transaksi{" "}
-              <span className="font-semibold text-[var(--foreground)]">
+              <span className="font-semibold text-foreground">
                 {deletingTx.note || deletingTx.categoryName || "ini"}
               </span>{" "}
               sebesar{" "}
-              <span className="font-semibold text-[var(--foreground)]">
+              <span className="font-mono font-semibold tabular-nums text-foreground">
                 {formatRupiah(deletingTx.amount)}
               </span>{" "}
               akan dihapus permanen.
@@ -711,7 +728,7 @@ function TransaksiContent() {
               <button
                 type="button"
                 onClick={() => setDeletingTx(null)}
-                className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--foreground)]"
+                className="flip-btn-secondary h-10 cursor-pointer px-4 text-sm"
               >
                 Batal
               </button>
@@ -719,9 +736,9 @@ function TransaksiContent() {
                 type="button"
                 disabled={deleting}
                 onClick={handleDelete}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+                className="flip-btn-danger h-10 cursor-pointer px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {deleting ? "Menghapus..." : "Hapus"}
+                {deleting ? "Menghapus" : "Hapus"}
               </button>
             </div>
           </div>
@@ -735,8 +752,8 @@ export default function TransaksiPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-5xl p-6 text-sm text-[var(--muted)]">
-          Memuat riwayat transaksi...
+        <div className="mx-auto max-w-5xl p-6 text-sm text-muted">
+          Memuat riwayat transaksi
         </div>
       }
     >

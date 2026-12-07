@@ -114,9 +114,9 @@ export default function BudgetPage() {
       if (!res.ok) throw new Error("Gagal menyalin budget bulan lalu");
       const json = (await res.json()) as { copiedCount?: number };
       if (!json.copiedCount) {
-        setNotice("Tidak ada budget baru dari bulan lalu untuk disalin.");
+        setNotice("Tidak ada budget baru dari bulan lalu untuk disalin");
       } else {
-        setNotice(`Berhasil menyalin ${json.copiedCount} budget dari bulan lalu.`);
+        setNotice(`Berhasil menyalin ${json.copiedCount} budget dari bulan lalu`);
         window.dispatchEvent(new CustomEvent("arta:data-changed"));
       }
     } catch (err) {
@@ -205,7 +205,7 @@ export default function BudgetPage() {
 
       <div className="flip-divider flex flex-wrap items-end justify-between gap-4 pb-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Budget bulanan
           </h1>
           <p className="mt-1 text-sm text-muted">
@@ -220,7 +220,7 @@ export default function BudgetPage() {
             disabled={copying || !month}
             className="flip-btn-secondary inline-flex h-10 cursor-pointer items-center gap-2 px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Copy className="h-4 w-4 stroke-[1.75] text-primary" />
+            <Copy className="h-4 w-4 stroke-[1.5] text-primary" />
             {copying ? "Menyalin" : "Salin dari bulan lalu"}
           </button>
 
@@ -229,7 +229,7 @@ export default function BudgetPage() {
             onClick={openAddModal}
             className="flip-btn-gold inline-flex h-10 cursor-pointer items-center gap-2 px-5 text-sm"
           >
-            <Plus className="h-4 w-4 stroke-[2]" />
+            <Plus className="h-4 w-4 stroke-[1.5]" />
             Tambah budget
           </button>
         </div>
@@ -242,11 +242,11 @@ export default function BudgetPage() {
           disabled={!month}
           onClick={() => month && setMonth((m) => shiftMonth(m, -1))}
           aria-label="Bulan sebelumnya"
-          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-border bg-cream text-foreground transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-cream text-foreground transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <ChevronLeft className="h-4 w-4 stroke-[2]" />
+          <ChevronLeft className="h-4 w-4 stroke-[1.5]" />
         </button>
-        <span className="text-sm font-bold text-foreground">
+        <span className="text-sm font-semibold text-foreground">
           {month ? formatMonthID(month) : "Memuat"}
         </span>
         <button
@@ -254,9 +254,9 @@ export default function BudgetPage() {
           disabled={!month}
           onClick={() => month && setMonth((m) => shiftMonth(m, 1))}
           aria-label="Bulan berikutnya"
-          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-border bg-cream text-foreground transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-cream text-foreground transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <ChevronRight className="h-4 w-4 stroke-[2]" />
+          <ChevronRight className="h-4 w-4 stroke-[1.5]" />
         </button>
       </div>
 
@@ -265,7 +265,7 @@ export default function BudgetPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs text-muted">Total terpakai</p>
-            <p className="mt-2 font-mono text-2xl font-medium tabular-nums tracking-tight text-foreground">
+            <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
               {formatRupiah(totalSpent)}{" "}
               <span className="text-sm font-normal text-muted">
                 / {formatRupiah(totalLimit)}
@@ -279,14 +279,14 @@ export default function BudgetPage() {
           </span>
         </div>
 
-        <div className="mt-4 h-2 w-full overflow-hidden rounded-sm bg-surface-muted">
+        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
           <div
-            className={`h-full rounded-sm ${
+            className={`h-full rounded-full ${
               totalSpent > totalLimit
-                ? "bg-negative"
+                ? "bg-coral"
                 : overallPct >= 80
-                  ? "bg-warning"
-                  : "bg-accent"
+                  ? "bg-gold"
+                  : "bg-primary"
             }`}
             style={{ width: `${overallPct}%` }}
           />
@@ -300,7 +300,7 @@ export default function BudgetPage() {
       )}
 
       {error && (
-        <div className="rounded-xl border border-negative/25 bg-negative/8 px-4 py-3 text-sm text-negative">
+        <div className="rounded-xl border border-coral/35 bg-coral/10 px-4 py-3 text-sm font-medium text-coral-dark dark:text-coral-light">
           {error}
         </div>
       )}
@@ -316,7 +316,7 @@ export default function BudgetPage() {
           ))}
         </div>
       ) : !data || data.items.length === 0 ? (
-        <div className="rounded-xl border border-border bg-surface p-10 text-center">
+        <div className="flip-card p-10 text-center">
           <p className="text-sm font-medium text-foreground">
             Belum ada budget untuk {month ? formatMonthID(month) : "bulan ini"}
           </p>
@@ -353,7 +353,7 @@ export default function BudgetPage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted">
                       <Icon className="h-4 w-4 stroke-[1.5]" />
                     </div>
                     <div>
@@ -386,16 +386,16 @@ export default function BudgetPage() {
                       type="button"
                       onClick={() => setDeletingBudget(item)}
                       aria-label="Hapus budget"
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-negative/10 hover:text-negative"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-coral/10 hover:text-coral-dark dark:hover:text-coral-light"
                     >
                       <Trash2 className="h-4 w-4 stroke-[1.5]" />
                     </button>
                   </div>
                 </div>
 
-                <div className="mt-4 h-1.5 w-full overflow-hidden rounded-sm bg-surface-muted">
+                <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
                   <div
-                    className={`h-full rounded-sm ${barColor}`}
+                    className={`h-full rounded-full ${barColor}`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -427,31 +427,37 @@ export default function BudgetPage() {
 
       {/* Add / Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[var(--foreground)]">
-                {editingBudget ? "Ubah Budget" : "Tambah Budget"}
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setModalOpen(false);
+          }}
+        >
+          <div className="flip-modal w-full max-w-md p-6">
+            <div className="flip-divider mb-4 flex items-center justify-between pb-3">
+              <h2 className="text-lg font-semibold text-foreground">
+                {editingBudget ? "Ubah budget" : "Tambah budget"}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1 text-[var(--muted)] hover:bg-[var(--surface-muted)]"
+                aria-label="Tutup"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
             <form onSubmit={handleSave} className="space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
+                <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
                   Kategori
                 </label>
                 <select
                   value={formCategoryId}
                   onChange={(e) => setFormCategoryId(e.target.value)}
                   disabled={Boolean(editingBudget)}
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] disabled:opacity-60"
+                  className="flip-input h-10 w-full px-3 text-sm disabled:opacity-60"
                 >
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -462,8 +468,8 @@ export default function BudgetPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
-                  Batas Budget (Rp)
+                <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
+                  Batas budget (Rp)
                 </label>
                 <RupiahInput
                   required
@@ -477,16 +483,16 @@ export default function BudgetPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--foreground)]"
+                  className="flip-btn-secondary h-10 cursor-pointer px-4 text-sm"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                  className="flip-btn-gold h-10 cursor-pointer px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {saving ? "Menyimpan..." : "Simpan"}
+                  {saving ? "Menyimpan" : "Simpan"}
                 </button>
               </div>
             </form>
@@ -496,14 +502,19 @@ export default function BudgetPage() {
 
       {/* Delete Confirmation */}
       {deletingBudget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xl">
-            <h2 className="text-lg font-bold text-[var(--foreground)]">
-              Hapus Budget?
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDeletingBudget(null);
+          }}
+        >
+          <div className="flip-modal w-full max-w-sm p-6">
+            <h2 className="text-lg font-semibold text-foreground">
+              Hapus budget?
             </h2>
-            <p className="mt-2 text-sm text-[var(--muted)]">
+            <p className="mt-2 text-sm text-muted">
               Budget untuk kategori{" "}
-              <span className="font-semibold text-[var(--foreground)]">
+              <span className="font-semibold text-foreground">
                 {deletingBudget.categoryName}
               </span>{" "}
               akan dihapus.
@@ -512,7 +523,7 @@ export default function BudgetPage() {
               <button
                 type="button"
                 onClick={() => setDeletingBudget(null)}
-                className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--foreground)]"
+                className="flip-btn-secondary h-10 cursor-pointer px-4 text-sm"
               >
                 Batal
               </button>
@@ -520,9 +531,9 @@ export default function BudgetPage() {
                 type="button"
                 disabled={deleting}
                 onClick={handleDelete}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+                className="flip-btn-danger h-10 cursor-pointer px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {deleting ? "Menghapus..." : "Hapus"}
+                {deleting ? "Menghapus" : "Hapus"}
               </button>
             </div>
           </div>

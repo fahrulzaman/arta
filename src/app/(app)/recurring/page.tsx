@@ -96,14 +96,14 @@ function getStatusBadge(status: RecurringDueStatus, daysUntilDue: number) {
       return {
         label: "Hari ini",
         className:
-          "bg-gold/20 text-gold-dark border border-gold/40 dark:text-gold",
+          "bg-gold/20 text-gold-text border border-gold/40 dark:text-gold",
         accent: "border-l-gold",
       };
     case "due_soon":
       return {
         label: `H-${Math.max(1, daysUntilDue)}`,
         className:
-          "bg-gold/20 text-gold-dark border border-gold/40 dark:text-gold",
+          "bg-gold/20 text-gold-text border border-gold/40 dark:text-gold",
         accent: "border-l-gold",
       };
     default:
@@ -119,16 +119,16 @@ function getStatusBadge(status: RecurringDueStatus, daysUntilDue: number) {
 function RecurringPageSkeleton() {
   return (
     <div className="space-y-6">
-      <div className="h-10 w-64 rounded-full bg-surface-muted/70" />
-      <div className="h-16 rounded-2xl bg-surface-muted/70" />
+      <div className="h-10 w-64 rounded-lg bg-surface-muted/70" />
+      <div className="h-16 rounded-xl bg-surface-muted/70" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-28 rounded-2xl bg-surface-muted/70" />
+          <div key={i} className="h-28 rounded-xl bg-surface-muted/70" />
         ))}
       </div>
       <div className="space-y-3">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-24 rounded-2xl bg-surface-muted/70" />
+          <div key={i} className="h-24 rounded-xl bg-surface-muted/70" />
         ))}
       </div>
     </div>
@@ -311,7 +311,7 @@ function RecurringPageContent() {
         throw new Error(body.error ?? "Gagal mencatat pembayaran tagihan");
       }
       setNotice(
-        `Pembayaran "${payingBill.name}" (${formatRupiah(amount)}) berhasil dicatat.`
+        `Pembayaran "${payingBill.name}" (${formatRupiah(amount)}) berhasil dicatat`
       );
       closePayModal();
       window.dispatchEvent(new CustomEvent("arta:data-changed"));
@@ -334,7 +334,7 @@ function RecurringPageContent() {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(body.error ?? "Gagal melewati tagihan");
       }
-      setNotice(`Tagihan "${bill.name}" dilewati ke periode berikutnya.`);
+      setNotice(`Tagihan "${bill.name}" dilewati ke periode berikutnya`);
       window.dispatchEvent(new CustomEvent("arta:data-changed"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal melewati tagihan");
@@ -359,8 +359,8 @@ function RecurringPageContent() {
       }
       setNotice(
         bill.isActive
-          ? `Tagihan "${bill.name}" dijeda.`
-          : `Tagihan "${bill.name}" diaktifkan kembali.`
+          ? `Tagihan "${bill.name}" dijeda`
+          : `Tagihan "${bill.name}" diaktifkan kembali`
       );
       window.dispatchEvent(new CustomEvent("arta:data-changed"));
     } catch (err) {
@@ -412,7 +412,7 @@ function RecurringPageContent() {
     e.preventDefault();
     const amount = parseThousandsID(formAmount);
     if (!formName.trim() || amount <= 0 || !formWalletId) {
-      setError("Lengkapi nama, nominal, dan dompet terlebih dahulu.");
+      setError("Lengkapi nama, nominal, dan dompet terlebih dahulu");
       return;
     }
 
@@ -452,8 +452,8 @@ function RecurringPageContent() {
       setFormOpen(false);
       setNotice(
         editingBill
-          ? `Tagihan "${payload.name}" berhasil diperbarui.`
-          : `Tagihan "${payload.name}" berhasil ditambahkan.`
+          ? `Tagihan "${payload.name}" berhasil diperbarui`
+          : `Tagihan "${payload.name}" berhasil ditambahkan`
       );
       window.dispatchEvent(new CustomEvent("arta:data-changed"));
     } catch (err) {
@@ -476,7 +476,7 @@ function RecurringPageContent() {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(body.error ?? "Gagal menghapus tagihan");
       }
-      setNotice(`Tagihan "${deletingBill.name}" berhasil dihapus.`);
+      setNotice(`Tagihan "${deletingBill.name}" berhasil dihapus`);
       setDeletingBill(null);
       window.dispatchEvent(new CustomEvent("arta:data-changed"));
     } catch (err) {
@@ -498,7 +498,7 @@ function RecurringPageContent() {
       {/* Dashed Header */}
       <div className="flip-divider flex flex-wrap items-end justify-between gap-4 pb-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Tagihan rutin &amp; langganan
           </h1>
           <p className="mt-1 text-sm text-muted">
@@ -511,7 +511,7 @@ function RecurringPageContent() {
           onClick={openAddModal}
           className="flip-btn-gold inline-flex h-10 cursor-pointer items-center gap-2 px-5 text-sm"
         >
-          <Plus className="h-4 w-4 stroke-[2]" />
+          <Plus className="h-4 w-4 stroke-[1.5]" />
           Tambah tagihan
         </button>
       </div>
@@ -522,7 +522,7 @@ function RecurringPageContent() {
           <p className="text-xs font-medium text-muted">
             Estimasi beban bulanan
           </p>
-          <p className="mt-2 font-mono text-2xl font-bold tabular-nums tracking-tight text-foreground">
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
             {formatRupiah(data?.monthlyFixedEstimate ?? 0)}
           </p>
           <p className="mt-2 text-xs text-muted">
@@ -532,7 +532,7 @@ function RecurringPageContent() {
 
         <div className="flip-card border-l-4 border-l-coral p-5">
           <p className="text-xs font-medium text-muted">Perlu dibayar segera</p>
-          <p className="mt-2 font-mono text-2xl font-bold tabular-nums tracking-tight text-foreground">
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
             {dueSoonTotal}{" "}
             <span className="text-sm font-medium text-muted">tagihan</span>
           </p>
@@ -544,7 +544,7 @@ function RecurringPageContent() {
 
         <div className="flip-card border-l-4 border-l-primary p-5">
           <p className="text-xs font-medium text-muted">Tagihan aktif</p>
-          <p className="mt-2 font-mono text-2xl font-bold tabular-nums tracking-tight text-foreground">
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
             {data?.activeCount ?? 0}{" "}
             <span className="text-sm font-medium text-muted">tagihan</span>
           </p>
@@ -557,10 +557,10 @@ function RecurringPageContent() {
       {notice && (
         <div
           role="status"
-          className="flex items-center justify-between gap-3 rounded-2xl border-2 border-primary/35 bg-primary-bg px-4 py-3 text-sm font-medium text-primary-dark dark:text-primary"
+          className="flex items-center justify-between gap-3 rounded-xl border border-primary/35 bg-primary-bg px-4 py-3 text-sm font-medium text-primary-dark dark:text-primary"
         >
           <span className="flex items-center gap-2">
-            <Check className="h-4 w-4 shrink-0 stroke-[2]" />
+            <Check className="h-4 w-4 shrink-0 stroke-[1.5]" />
             {notice}
           </span>
           <button
@@ -569,13 +569,13 @@ function RecurringPageContent() {
             aria-label="Tutup pesan"
             className="cursor-pointer rounded-lg p-1 hover:bg-primary/10"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4 stroke-[1.5]" />
           </button>
         </div>
       )}
 
       {error && (
-        <div className="rounded-2xl border-2 border-coral/40 bg-coral/10 px-4 py-3 text-sm font-medium text-coral-dark dark:text-coral-light">
+        <div className="rounded-xl border border-coral/35 bg-coral/10 px-4 py-3 text-sm font-medium text-coral-dark dark:text-coral-light">
           {error}
         </div>
       )}
@@ -584,27 +584,27 @@ function RecurringPageContent() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-24 rounded-2xl bg-surface-muted/70" />
+            <div key={i} className="h-24 rounded-xl bg-surface-muted/70" />
           ))}
         </div>
       ) : activeBills.length === 0 ? (
         <div className="flip-card flex flex-col items-center justify-center p-10 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-bg text-primary">
-            <CalendarClock className="h-6 w-6 stroke-[1.75]" />
+            <CalendarClock className="h-5 w-5 stroke-[1.5]" />
           </div>
           <p className="mt-4 text-sm font-semibold text-foreground">
             Belum ada tagihan rutin aktif
           </p>
           <p className="mt-1 max-w-sm text-xs text-muted">
             Catat langganan, cicilan, listrik, atau kosan agar tidak lupa bayar
-            setiap bulan.
+            setiap bulan
           </p>
           <button
             type="button"
             onClick={openAddModal}
             className="flip-btn-gold mt-5 inline-flex h-10 cursor-pointer items-center gap-2 px-5 text-sm"
           >
-            <Plus className="h-4 w-4 stroke-[2]" />
+            <Plus className="h-4 w-4 stroke-[1.5]" />
             Tambah tagihan pertama
           </button>
         </div>
@@ -622,11 +622,11 @@ function RecurringPageContent() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-bold text-foreground">
+                      <h3 className="text-base font-semibold text-foreground">
                         {bill.name}
                       </h3>
                       <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badge.className}`}
+                        className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${badge.className}`}
                       >
                         {badge.label}
                       </span>
@@ -674,7 +674,7 @@ function RecurringPageContent() {
                   </div>
 
                   <div className="flex flex-col items-start gap-3 sm:items-end">
-                    <p className="font-mono text-lg font-bold tabular-nums text-foreground">
+                    <p className="font-mono text-lg font-semibold tabular-nums text-foreground">
                       {formatRupiah(bill.amount)}
                     </p>
 
@@ -685,7 +685,7 @@ function RecurringPageContent() {
                         onClick={() => openPayModal(bill)}
                         className="flip-btn-teal inline-flex h-9 cursor-pointer items-center gap-1.5 px-4 text-xs disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        <Check className="h-3.5 w-3.5 stroke-[2.25]" />
+                        <Check className="h-4 w-4 stroke-[1.5]" />
                         Catat bayar
                       </button>
 
@@ -696,7 +696,7 @@ function RecurringPageContent() {
                         title="Lewati periode ini"
                         className="flip-btn-secondary inline-flex h-9 cursor-pointer items-center gap-1 px-3 text-xs disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        <FastForward className="h-3.5 w-3.5 stroke-[1.75]" />
+                        <FastForward className="h-4 w-4 stroke-[1.5]" />
                         Lewati
                       </button>
 
@@ -706,9 +706,9 @@ function RecurringPageContent() {
                         onClick={() => openEditModal(bill)}
                         aria-label={`Edit ${bill.name}`}
                         title="Edit"
-                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-border bg-surface text-muted transition-colors hover:border-primary hover:text-foreground disabled:opacity-50"
+                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-primary hover:text-foreground disabled:opacity-50"
                       >
-                        <Pencil className="h-3.5 w-3.5 stroke-[1.75]" />
+                        <Pencil className="h-4 w-4 stroke-[1.5]" />
                       </button>
 
                       <button
@@ -717,9 +717,9 @@ function RecurringPageContent() {
                         onClick={() => handleToggleActive(bill)}
                         aria-label={`Jeda ${bill.name}`}
                         title="Jeda"
-                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-border bg-surface text-muted transition-colors hover:border-gold hover:text-gold-dark disabled:opacity-50"
+                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-gold hover:text-gold-text disabled:opacity-50"
                       >
-                        <Pause className="h-3.5 w-3.5 stroke-[1.75]" />
+                        <Pause className="h-4 w-4 stroke-[1.5]" />
                       </button>
 
                       <button
@@ -728,9 +728,9 @@ function RecurringPageContent() {
                         onClick={() => setDeletingBill(bill)}
                         aria-label={`Hapus ${bill.name}`}
                         title="Hapus"
-                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-border bg-surface text-muted transition-colors hover:border-coral hover:text-coral disabled:opacity-50"
+                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-coral hover:text-coral disabled:opacity-50"
                       >
-                        <Trash2 className="h-3.5 w-3.5 stroke-[1.75]" />
+                        <Trash2 className="h-4 w-4 stroke-[1.5]" />
                       </button>
                     </div>
                   </div>
@@ -747,13 +747,13 @@ function RecurringPageContent() {
           <button
             type="button"
             onClick={() => setShowPaused((prev) => !prev)}
-            className="flex w-full cursor-pointer items-center justify-between rounded-2xl border-2 border-dashed border-border bg-surface/70 px-4 py-3 text-sm font-semibold text-foreground-secondary transition-colors hover:border-primary hover:text-foreground"
+            className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-dashed border-border bg-surface/70 px-4 py-3 text-sm font-semibold text-foreground-secondary transition-colors hover:border-primary hover:text-foreground"
           >
             <span>Tagihan dijeda ({pausedBills.length})</span>
             {showPaused ? (
-              <ChevronUp className="h-4 w-4 stroke-[2]" />
+              <ChevronUp className="h-4 w-4 stroke-[1.5]" />
             ) : (
-              <ChevronDown className="h-4 w-4 stroke-[2]" />
+              <ChevronDown className="h-4 w-4 stroke-[1.5]" />
             )}
           </button>
 
@@ -768,10 +768,10 @@ function RecurringPageContent() {
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-bold text-foreground">
+                        <h3 className="text-sm font-semibold text-foreground">
                           {bill.name}
                         </h3>
-                        <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted">
+                        <span className="rounded-md bg-surface-muted px-2 py-0.5 text-xs font-medium text-muted">
                           Dijeda
                         </span>
                       </div>
@@ -795,7 +795,7 @@ function RecurringPageContent() {
                         onClick={() => handleToggleActive(bill)}
                         className="flip-btn-teal inline-flex h-8 cursor-pointer items-center gap-1.5 px-3.5 text-xs disabled:opacity-50"
                       >
-                        <Play className="h-3.5 w-3.5 stroke-[2]" />
+                        <Play className="h-4 w-4 stroke-[1.5]" />
                         Aktifkan
                       </button>
                       <button
@@ -803,18 +803,18 @@ function RecurringPageContent() {
                         disabled={isBusy}
                         onClick={() => openEditModal(bill)}
                         aria-label={`Edit ${bill.name}`}
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-border bg-surface text-muted hover:border-primary hover:text-foreground"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-primary hover:text-foreground"
                       >
-                        <Pencil className="h-3.5 w-3.5 stroke-[1.75]" />
+                        <Pencil className="h-4 w-4 stroke-[1.5]" />
                       </button>
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => setDeletingBill(bill)}
                         aria-label={`Hapus ${bill.name}`}
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-border bg-surface text-muted hover:border-coral hover:text-coral"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-coral hover:text-coral"
                       >
-                        <Trash2 className="h-3.5 w-3.5 stroke-[1.75]" />
+                        <Trash2 className="h-4 w-4 stroke-[1.5]" />
                       </button>
                     </div>
                   </div>
@@ -827,11 +827,16 @@ function RecurringPageContent() {
 
       {/* Modal Konfirmasi "Catat bayar" */}
       {payingBill && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="flip-card w-full max-w-md p-6">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closePayModal();
+          }}
+        >
+          <div className="flip-modal w-full max-w-md p-6">
             <div className="flip-divider mb-4 flex items-center justify-between pb-3">
               <div>
-                <h2 className="text-lg font-bold text-foreground">
+                <h2 className="text-lg font-semibold text-foreground">
                   Catat pembayaran
                 </h2>
                 <p className="text-xs text-muted">{payingBill.name}</p>
@@ -840,9 +845,9 @@ function RecurringPageContent() {
                 type="button"
                 onClick={closePayModal}
                 aria-label="Tutup modal"
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface-muted hover:text-foreground"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
@@ -867,7 +872,7 @@ function RecurringPageContent() {
                   value={payWalletId}
                   onChange={(e) => setPayWalletId(e.target.value)}
                   required
-                  className="flip-input h-11 w-full px-3.5 text-sm"
+                  className="flip-input h-10 w-full px-3 text-sm"
                 >
                   {wallets.map((w) => (
                     <option key={w.id} value={w.id}>
@@ -886,7 +891,7 @@ function RecurringPageContent() {
                   required
                   value={payDate}
                   onChange={(e) => setPayDate(e.target.value)}
-                  className="flip-input h-11 w-full px-3.5 font-mono text-sm"
+                  className="flip-input h-10 w-full px-3 font-mono text-sm"
                 />
               </div>
 
@@ -899,7 +904,7 @@ function RecurringPageContent() {
                   value={payNote}
                   onChange={(e) => setPayNote(e.target.value)}
                   placeholder="Catatan transaksi"
-                  className="flip-input h-11 w-full px-3.5 text-sm"
+                  className="flip-input h-10 w-full px-3 text-sm"
                 />
               </div>
 
@@ -916,7 +921,7 @@ function RecurringPageContent() {
                   disabled={paySubmitting}
                   className="flip-btn-teal h-10 cursor-pointer px-5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {paySubmitting ? "Mencatat..." : "Konfirmasi bayar"}
+                  {paySubmitting ? "Mencatat" : "Konfirmasi bayar"}
                 </button>
               </div>
             </form>
@@ -926,19 +931,24 @@ function RecurringPageContent() {
 
       {/* Modal Tambah / Ubah Tagihan */}
       {formOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="flip-card max-h-[90vh] w-full max-w-lg overflow-y-auto p-6">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setFormOpen(false);
+          }}
+        >
+          <div className="flip-modal max-h-[90vh] w-full max-w-lg overflow-y-auto p-6">
             <div className="flip-divider mb-4 flex items-center justify-between pb-3">
-              <h2 className="text-lg font-bold text-foreground">
+              <h2 className="text-lg font-semibold text-foreground">
                 {editingBill ? "Ubah tagihan" : "Tambah tagihan"}
               </h2>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
                 aria-label="Tutup modal"
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface-muted hover:text-foreground"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
@@ -953,7 +963,7 @@ function RecurringPageContent() {
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="Contoh: Listrik PLN, Spotify, Kosan"
-                  className="flip-input h-11 w-full px-3.5 text-sm"
+                  className="flip-input h-10 w-full px-3 text-sm"
                 />
               </div>
 
@@ -981,7 +991,7 @@ function RecurringPageContent() {
                         e.target.value as RecurringFrequency
                       )
                     }
-                    className="flip-input h-11 w-full px-3.5 text-sm"
+                    className="flip-input h-10 w-full px-3 text-sm"
                   >
                     <option value="monthly">Bulanan</option>
                     <option value="weekly">Mingguan</option>
@@ -997,7 +1007,7 @@ function RecurringPageContent() {
                     <select
                       value={formDueDay}
                       onChange={(e) => setFormDueDay(e.target.value)}
-                      className="flip-input h-11 w-full px-3.5 text-sm"
+                      className="flip-input h-10 w-full px-3 text-sm"
                     >
                       {WEEKDAY_OPTIONS.map((d) => (
                         <option key={d.value} value={d.value}>
@@ -1018,7 +1028,7 @@ function RecurringPageContent() {
                       required
                       value={formDueDay}
                       onChange={(e) => setFormDueDay(e.target.value)}
-                      className="flip-input h-11 w-full px-3.5 font-mono text-sm"
+                      className="flip-input h-10 w-full px-3 font-mono text-sm"
                     />
                   </div>
                 )}
@@ -1032,7 +1042,7 @@ function RecurringPageContent() {
                   <select
                     value={formDueMonth}
                     onChange={(e) => setFormDueMonth(e.target.value)}
-                    className="flip-input h-11 w-full px-3.5 text-sm"
+                    className="flip-input h-10 w-full px-3 text-sm"
                   >
                     {MONTH_OPTIONS.map((m) => (
                       <option key={m.value} value={m.value}>
@@ -1052,7 +1062,7 @@ function RecurringPageContent() {
                     value={formWalletId}
                     onChange={(e) => setFormWalletId(e.target.value)}
                     required
-                    className="flip-input h-11 w-full px-3.5 text-sm"
+                    className="flip-input h-10 w-full px-3 text-sm"
                   >
                     {wallets.map((w) => (
                       <option key={w.id} value={w.id}>
@@ -1069,7 +1079,7 @@ function RecurringPageContent() {
                   <select
                     value={formCategoryId}
                     onChange={(e) => setFormCategoryId(e.target.value)}
-                    className="flip-input h-11 w-full px-3.5 text-sm"
+                    className="flip-input h-10 w-full px-3 text-sm"
                   >
                     <option value="">Tanpa kategori</option>
                     {categories.map((c) => (
@@ -1090,7 +1100,7 @@ function RecurringPageContent() {
                   value={formNote}
                   onChange={(e) => setFormNote(e.target.value)}
                   placeholder="Contoh: Nomor pelanggan atau detail paket"
-                  className="flip-input h-11 w-full px-3.5 text-sm"
+                  className="flip-input h-10 w-full px-3 text-sm"
                 />
               </div>
 
@@ -1107,7 +1117,7 @@ function RecurringPageContent() {
                   disabled={formSaving}
                   className="flip-btn-gold h-10 cursor-pointer px-5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {formSaving ? "Menyimpan..." : "Simpan"}
+                  {formSaving ? "Menyimpan" : "Simpan"}
                 </button>
               </div>
             </form>
@@ -1117,9 +1127,14 @@ function RecurringPageContent() {
 
       {/* Delete Confirmation Modal */}
       {deletingBill && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="flip-card w-full max-w-sm p-6">
-            <h2 className="text-lg font-bold text-foreground">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDeletingBill(null);
+          }}
+        >
+          <div className="flip-modal w-full max-w-sm p-6">
+            <h2 className="text-lg font-semibold text-foreground">
               Hapus tagihan?
             </h2>
             <p className="mt-2 text-sm text-muted">
@@ -1141,9 +1156,9 @@ function RecurringPageContent() {
                 type="button"
                 disabled={deleting}
                 onClick={handleDelete}
-                className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-coral px-5 text-sm font-semibold text-white shadow-[var(--shadow-coral)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flip-btn-danger inline-flex h-10 cursor-pointer items-center justify-center px-5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {deleting ? "Menghapus..." : "Hapus"}
+                {deleting ? "Menghapus" : "Hapus"}
               </button>
             </div>
           </div>

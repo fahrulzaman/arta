@@ -40,7 +40,7 @@ export function DailyTrendBars({ points }: DailyTrendBarsProps) {
 
   if (points.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-xl border-2 border-dashed border-border bg-cream text-sm text-muted">
+      <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-border bg-cream text-sm text-muted">
         Belum ada pengeluaran pada periode ini
       </div>
     );
@@ -74,9 +74,9 @@ export function DailyTrendBars({ points }: DailyTrendBarsProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex min-h-[28px] flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="flex min-h-7 flex-wrap items-center justify-between gap-2 text-xs">
         {activePoint ? (
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-cream px-3 py-1 font-mono tabular-nums">
+          <div className="inline-flex items-center gap-2 rounded-md bg-cream px-2 py-0.5 font-mono tabular-nums">
             <span className="text-muted">
               {formatShortAxisDate(activePoint.date)}
             </span>
@@ -89,7 +89,7 @@ export function DailyTrendBars({ points }: DailyTrendBarsProps) {
             Arahkan kursor atau sentuh batang untuk detail harian
           </span>
         )}
-        <span className="rounded-full border border-border bg-cream px-3 py-1 font-mono tabular-nums text-foreground-secondary">
+        <span className="font-mono tabular-nums text-foreground-secondary">
           Puncak {formatIDR(maxExpense)}
         </span>
       </div>
@@ -116,7 +116,7 @@ export function DailyTrendBars({ points }: DailyTrendBarsProps) {
                 x={svgWidth - 2}
                 y={line.y + 4}
                 textAnchor="end"
-                className="fill-muted font-mono text-[11px]"
+                className="fill-muted font-mono text-xs"
               >
                 {line.label}
               </text>
@@ -154,14 +154,14 @@ export function DailyTrendBars({ points }: DailyTrendBarsProps) {
                   y={y}
                   width={barWidth}
                   height={barHeight}
-                  rx={6}
+                  rx={Math.min(3, barWidth / 3)}
                   className={`transition-[fill,opacity] duration-150 ${
                     point.expense === 0
                       ? "fill-surface-muted"
                       : isActive
                         ? "fill-coral"
                         : isPeak
-                          ? "fill-gold-dark dark:fill-gold"
+                          ? "fill-gold-text dark:fill-gold"
                           : "fill-primary/75 hover:fill-primary"
                   }`}
                 />
@@ -170,7 +170,7 @@ export function DailyTrendBars({ points }: DailyTrendBarsProps) {
                     x={idx * slotWidth + slotWidth / 2}
                     y={svgHeight - 6}
                     textAnchor="middle"
-                    className="fill-muted font-mono text-[11px]"
+                    className="fill-muted font-mono text-xs"
                   >
                     {formatShortAxisDate(point.date)}
                   </text>

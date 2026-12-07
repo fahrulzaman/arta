@@ -38,7 +38,7 @@ const THEME_OPTIONS: Array<{
   label: string;
   icon: typeof Sun;
 }> = [
-  { value: "system", label: "Ikuti Sistem", icon: Monitor },
+  { value: "system", label: "Ikuti sistem", icon: Monitor },
   { value: "light", label: "Terang", icon: Sun },
   { value: "dark", label: "Gelap", icon: Moon },
 ];
@@ -190,7 +190,7 @@ export default function PengaturanPage() {
   return (
     <div className="space-y-6">
       <div className="flip-divider pb-4">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           Pengaturan
         </h1>
         <p className="mt-1 text-sm text-muted">
@@ -199,16 +199,16 @@ export default function PengaturanPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border-2 border-coral/40 bg-coral/10 px-4 py-3 text-sm font-medium text-coral-dark dark:text-coral-light">
+        <div className="rounded-xl border border-coral/35 bg-coral/10 px-4 py-3 text-sm font-medium text-coral-dark dark:text-coral-light">
           {error}
         </div>
       )}
 
-      {/* Kelola Kategori */}
+      {/* Kelola kategori */}
       <section className="flip-card p-6">
         <div className="flip-divider mb-4 flex flex-wrap items-center justify-between gap-3 pb-3">
           <div>
-            <h2 className="text-base font-bold text-foreground">
+            <h2 className="text-base font-semibold text-foreground">
               Kelola kategori
             </h2>
             <p className="text-xs text-muted">
@@ -220,68 +220,59 @@ export default function PengaturanPage() {
             onClick={openAddModal}
             className="flip-btn-gold inline-flex h-9 cursor-pointer items-center gap-2 px-4 text-xs"
           >
-            <Plus className="h-4 w-4" />
-            Tambah Kategori
+            <Plus className="h-4 w-4 stroke-[1.5]" />
+            Tambah kategori
           </button>
         </div>
 
-        <div className="mt-4 flex gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab("expense")}
-            className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
-              activeTab === "expense"
-                ? "bg-[var(--accent)] text-white"
-                : "bg-[var(--surface-muted)] text-[var(--foreground)]"
-            }`}
-          >
-            Pengeluaran
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("income")}
-            className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
-              activeTab === "income"
-                ? "bg-[var(--accent)] text-white"
-                : "bg-[var(--surface-muted)] text-[var(--foreground)]"
-            }`}
-          >
-            Pemasukan
-          </button>
+        <div className="flex gap-2">
+          {(
+            [
+              { value: "expense", label: "Pengeluaran" },
+              { value: "income", label: "Pemasukan" },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              onClick={() => setActiveTab(tab.value)}
+              className={`h-9 cursor-pointer rounded-lg px-4 text-xs font-medium transition-colors ${
+                activeTab === tab.value
+                  ? "bg-primary-dark text-white dark:bg-primary dark:text-[#0e1c1c]"
+                  : "border border-border bg-surface text-foreground-secondary hover:bg-primary-bg"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        <div className="mt-4 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)]">
+        <div className="mt-4 divide-y divide-border rounded-xl border border-border">
           {loading ? (
-            <div className="p-4 text-xs text-[var(--muted)]">
-              Memuat kategori...
-            </div>
+            <div className="p-4 text-xs text-muted">Memuat kategori</div>
           ) : filteredCategories.length === 0 ? (
-            <div className="p-4 text-xs text-[var(--muted)]">
-              Belum ada kategori.
-            </div>
+            <div className="p-4 text-xs text-muted">Belum ada kategori</div>
           ) : (
             filteredCategories.map((cat) => {
               const Icon = getIconComponent(cat.icon);
               return (
                 <div
                   key={cat.id}
-                  className="flex items-center justify-between gap-3 px-4 py-3"
+                  className="flex h-14 items-center justify-between gap-3 px-4"
                 >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="flex h-9 w-9 items-center justify-center rounded-xl"
-                      style={{
-                        backgroundColor: `${cat.color}20`,
-                        color: cat.color,
-                      }}
-                    >
-                      <Icon className="h-4 w-4" />
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted">
+                      <Icon className="h-4 w-4 stroke-[1.5]" />
                     </div>
-                    <span className="text-sm font-medium text-[var(--foreground)]">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: cat.color }}
+                    />
+                    <span className="truncate text-sm font-medium text-foreground">
                       {cat.name}
                     </span>
                     {cat.isSystem && (
-                      <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--muted)]">
+                      <span className="rounded-md bg-surface-muted px-2 py-0.5 text-xs font-medium text-muted">
                         Sistem
                       </span>
                     )}
@@ -293,17 +284,17 @@ export default function PengaturanPage() {
                         type="button"
                         onClick={() => openEditModal(cat)}
                         aria-label="Edit kategori"
-                        className="rounded-lg p-1.5 text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-4 w-4 stroke-[1.5]" />
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeletingCat(cat)}
                         aria-label="Hapus kategori"
-                        className="rounded-lg p-1.5 text-[var(--muted)] hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-coral/10 hover:text-coral-dark dark:hover:text-coral-light"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4 stroke-[1.5]" />
                       </button>
                     </div>
                   )}
@@ -315,15 +306,13 @@ export default function PengaturanPage() {
       </section>
 
       {/* Tampilan */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-        <h2 className="text-base font-semibold text-[var(--foreground)]">
-          Tampilan
-        </h2>
-        <p className="mt-0.5 text-xs text-[var(--muted)]">
-          Pilih tema warna aplikasi yang paling nyaman untukmu.
-        </p>
+      <section className="flip-card p-6">
+        <div className="flip-divider mb-4 pb-3">
+          <h2 className="text-base font-semibold text-foreground">Tampilan</h2>
+          <p className="text-xs text-muted">Pilih tema tampilan aplikasi</p>
+        </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-3">
           {THEME_OPTIONS.map((opt) => {
             const Icon = opt.icon;
             const active = theme === opt.value;
@@ -332,13 +321,13 @@ export default function PengaturanPage() {
                 key={opt.value}
                 type="button"
                 onClick={() => setTheme(opt.value)}
-                className={`flex flex-col items-center gap-2 rounded-xl border p-3 text-xs font-medium transition ${
+                className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border p-4 text-xs font-medium transition-colors ${
                   active
-                    ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]"
-                    : "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
+                    ? "border-primary bg-primary-bg text-primary-dark dark:text-primary"
+                    : "border-border bg-surface text-foreground hover:bg-surface-muted"
                 }`}
               >
-                <Icon className="h-5 w-5" />
+                <Icon className="h-4 w-4 stroke-[1.5]" />
                 {opt.label}
               </button>
             );
@@ -348,67 +337,65 @@ export default function PengaturanPage() {
 
       {/* Aplikasi (PWA) */}
       <section className="flip-card p-6">
-        <div className="flip-divider pb-3">
-          <h2 className="text-base font-bold text-foreground">
+        <div className="flip-divider mb-4 pb-3">
+          <h2 className="text-base font-semibold text-foreground">
             Aplikasi (PWA)
           </h2>
-          <p className="mt-0.5 text-xs text-muted">
+          <p className="text-xs text-muted">
             Pasang Arta di layar utama HP atau desktop untuk akses cepat
           </p>
         </div>
-        <div className="mt-4">
-          <PwaInstallButton />
-        </div>
+        <PwaInstallButton />
       </section>
 
-      {/* Backup Data */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-        <h2 className="text-base font-semibold text-[var(--foreground)]">
-          Backup Data
-        </h2>
-        <p className="mt-0.5 text-xs text-[var(--muted)]">
-          Unduh salinan data keuanganmu kapan saja.
-        </p>
+      {/* Cadangan data */}
+      <section className="flip-card p-6">
+        <div className="flip-divider mb-4 pb-3">
+          <h2 className="text-base font-semibold text-foreground">
+            Cadangan data
+          </h2>
+          <p className="text-xs text-muted">
+            Unduh salinan data keuangan kapan saja
+          </p>
+        </div>
 
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3">
           <a
             href="/api/export?format=csv"
             download
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-4 py-2.5 text-sm font-medium text-[var(--foreground)] transition hover:bg-[var(--surface-muted)]"
+            className="flip-btn-secondary inline-flex h-10 cursor-pointer items-center gap-2 px-4 text-sm"
           >
-            <Download className="h-4 w-4" />
-            Export CSV
+            <Download className="h-4 w-4 stroke-[1.5]" />
+            Ekspor CSV
           </a>
-
           <a
             href="/api/export?format=json"
             download
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-4 py-2.5 text-sm font-medium text-[var(--foreground)] transition hover:bg-[var(--surface-muted)]"
+            className="flip-btn-secondary inline-flex h-10 cursor-pointer items-center gap-2 px-4 text-sm"
           >
-            <FileJson className="h-4 w-4" />
-            Backup JSON Lengkap
+            <FileJson className="h-4 w-4 stroke-[1.5]" />
+            Cadangan JSON lengkap
           </a>
         </div>
       </section>
 
       {/* Akun */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-        <h2 className="text-base font-semibold text-[var(--foreground)]">
-          Akun
-        </h2>
+      <section className="flip-card p-6">
+        <div className="flip-divider mb-4 pb-3">
+          <h2 className="text-base font-semibold text-foreground">Akun</h2>
+          <p className="text-xs text-muted">Masuk sebagai pengguna berikut</p>
+        </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[var(--foreground)]">
-              <User className="h-5 w-5" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-surface-muted text-foreground">
+              <User className="h-4 w-4 stroke-[1.5]" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-[var(--foreground)]">
+              <p className="text-sm font-medium text-foreground">
                 {user?.name ?? "Pengguna Arta"}
               </p>
-              <p className="text-xs text-[var(--muted)]">
-                {user?.email ?? "-"}
-              </p>
+              <p className="text-xs text-muted">{user?.email ?? "-"}</p>
             </div>
           </div>
 
@@ -416,35 +403,41 @@ export default function PengaturanPage() {
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-500/20 disabled:opacity-50 dark:text-rose-400"
+            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border border-coral/35 bg-coral/10 px-4 text-sm font-medium text-coral-dark transition-colors hover:bg-coral/15 disabled:cursor-not-allowed disabled:opacity-50 dark:text-coral-light"
           >
-            <LogOut className="h-4 w-4" />
-            {loggingOut ? "Keluar..." : "Keluar"}
+            <LogOut className="h-4 w-4 stroke-[1.5]" />
+            Keluar
           </button>
         </div>
       </section>
 
-      {/* Category Modal */}
+      {/* Category modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[var(--foreground)]">
-                {editingCat ? "Ubah Kategori" : "Tambah Kategori"}
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setModalOpen(false);
+          }}
+        >
+          <div className="flip-modal w-full max-w-md p-6">
+            <div className="flip-divider mb-4 flex items-center justify-between pb-3">
+              <h2 className="text-lg font-semibold text-foreground">
+                {editingCat ? "Ubah kategori" : "Tambah kategori"}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1 text-[var(--muted)] hover:bg-[var(--surface-muted)]"
+                aria-label="Tutup"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
             <form onSubmit={handleSaveCategory} className="space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
-                  Nama Kategori
+                <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
+                  Nama kategori
                 </label>
                 <input
                   type="text"
@@ -452,12 +445,12 @@ export default function PengaturanPage() {
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="Contoh: Langganan, Investasi"
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                  className="flip-input h-10 w-full px-3 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[var(--muted)]">
+                <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
                   Ikon
                 </label>
                 <div className="flex max-h-36 flex-wrap gap-2 overflow-y-auto">
@@ -468,13 +461,13 @@ export default function PengaturanPage() {
                         key={opt.value}
                         type="button"
                         onClick={() => setFormIcon(opt.value)}
-                        className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs ${
+                        className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                           formIcon === opt.value
-                            ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]"
-                            : "border-[var(--border)] text-[var(--foreground)]"
+                            ? "border-primary bg-primary-bg text-primary-dark dark:text-primary"
+                            : "border-border text-foreground hover:bg-surface-muted"
                         }`}
                       >
-                        <Icon className="h-3.5 w-3.5" />
+                        <Icon className="h-4 w-4 stroke-[1.5]" />
                         {opt.label}
                       </button>
                     );
@@ -483,7 +476,7 @@ export default function PengaturanPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[var(--muted)]">
+                <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
                   Warna
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -493,9 +486,9 @@ export default function PengaturanPage() {
                       type="button"
                       onClick={() => setFormColor(c)}
                       aria-label={`Pilih warna ${c}`}
-                      className={`h-7 w-7 rounded-full border-2 ${
+                      className={`h-7 w-7 cursor-pointer rounded-full border ${
                         formColor === c
-                          ? "border-[var(--foreground)] scale-110"
+                          ? "border-transparent ring-2 ring-foreground ring-offset-2 ring-offset-surface"
                           : "border-transparent"
                       }`}
                       style={{ backgroundColor: c }}
@@ -508,16 +501,16 @@ export default function PengaturanPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--foreground)]"
+                  className="flip-btn-secondary h-10 cursor-pointer px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                  className="flip-btn-gold h-10 cursor-pointer px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {saving ? "Menyimpan..." : "Simpan"}
+                  {saving ? "Menyimpan" : "Simpan"}
                 </button>
               </div>
             </form>
@@ -525,25 +518,40 @@ export default function PengaturanPage() {
         </div>
       )}
 
-      {/* Delete Confirmation */}
+      {/* Delete confirmation */}
       {deletingCat && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xl">
-            <h2 className="text-lg font-bold text-[var(--foreground)]">
-              Hapus Kategori?
-            </h2>
-            <p className="mt-2 text-sm text-[var(--muted)]">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDeletingCat(null);
+          }}
+        >
+          <div className="flip-modal w-full max-w-sm p-6">
+            <div className="flip-divider mb-4 flex items-center justify-between pb-3">
+              <h2 className="text-lg font-semibold text-foreground">
+                Hapus kategori?
+              </h2>
+              <button
+                type="button"
+                onClick={() => setDeletingCat(null)}
+                aria-label="Tutup"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+              >
+                <X className="h-4 w-4 stroke-[1.5]" />
+              </button>
+            </div>
+            <p className="text-sm text-muted">
               Kategori{" "}
-              <span className="font-semibold text-[var(--foreground)]">
+              <span className="font-medium text-foreground">
                 {deletingCat.name}
               </span>{" "}
-              akan dihapus.
+              akan dihapus
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setDeletingCat(null)}
-                className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--foreground)]"
+                className="flip-btn-secondary h-10 cursor-pointer px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Batal
               </button>
@@ -551,9 +559,9 @@ export default function PengaturanPage() {
                 type="button"
                 disabled={deleting}
                 onClick={handleDeleteCategory}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+                className="flip-btn-danger h-10 cursor-pointer px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {deleting ? "Menghapus..." : "Hapus"}
+                {deleting ? "Menghapus" : "Hapus"}
               </button>
             </div>
           </div>

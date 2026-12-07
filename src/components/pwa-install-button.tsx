@@ -18,8 +18,8 @@ export function PwaInstallButton() {
 
   if (snapshot.isStandalone || snapshot.isInstalled) {
     return (
-      <div className="inline-flex items-center gap-2 rounded-full border border-border bg-primary-bg px-4 py-2 text-xs font-semibold text-primary-dark dark:text-primary">
-        <Check className="h-4 w-4 stroke-[2]" />
+      <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-primary-bg px-3 py-2 text-xs font-medium text-primary-dark dark:text-primary">
+        <Check className="h-4 w-4 stroke-[1.5]" />
         Terpasang sebagai aplikasi
       </div>
     );
@@ -30,9 +30,9 @@ export function PwaInstallButton() {
       <button
         type="button"
         onClick={() => void triggerPwaInstall()}
-        className="flip-btn-gold inline-flex h-10 cursor-pointer items-center gap-2 px-5 text-sm"
+        className="flip-btn-gold inline-flex h-10 cursor-pointer items-center gap-2 px-4 text-sm"
       >
-        <Download className="h-4 w-4 stroke-[2]" />
+        <Download className="h-4 w-4 stroke-[1.5]" />
         Install aplikasi Arta
       </button>
     );
@@ -41,7 +41,7 @@ export function PwaInstallButton() {
   if (snapshot.isIOS) {
     return (
       <p className="inline-flex items-center gap-2 text-xs text-muted">
-        <Smartphone className="h-4 w-4 shrink-0 stroke-[1.75] text-primary" />
+        <Smartphone className="h-4 w-4 shrink-0 stroke-[1.5] text-primary" />
         Di Safari iOS, tap Share lalu pilih Add to Home Screen
       </p>
     );
@@ -49,7 +49,7 @@ export function PwaInstallButton() {
 
   return (
     <p className="inline-flex items-center gap-2 text-xs text-muted">
-      <Smartphone className="h-4 w-4 shrink-0 stroke-[1.75] text-primary" />
+      <Smartphone className="h-4 w-4 shrink-0 stroke-[1.5] text-primary" />
       Buka menu browser lalu pilih Install app atau Add to Home screen
     </p>
   );

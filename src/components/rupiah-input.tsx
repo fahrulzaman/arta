@@ -27,7 +27,7 @@ export function RupiahInput({
   return (
     <div className="relative">
       <span
-        className={`pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 font-mono font-semibold text-muted ${
+        className={`pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-mono font-medium text-muted ${
           isLg ? "text-base" : "text-sm"
         }`}
       >
@@ -43,8 +43,8 @@ export function RupiahInput({
         }
         className={`flip-input w-full font-mono tabular-nums ${
           isLg
-            ? "py-3 pr-4 pl-11 text-2xl font-bold"
-            : "h-11 pr-4 pl-10 text-sm font-semibold"
+            ? "py-3 pr-4 pl-11 text-2xl font-semibold"
+            : "h-10 pr-4 pl-10 text-sm font-medium"
         } ${className}`}
       />
     </div>

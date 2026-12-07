@@ -213,7 +213,7 @@ export default function DompetPage() {
     <div className="space-y-6">
       <div className="flip-divider flex flex-wrap items-end justify-between gap-4 pb-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Dompet &amp; rekening
           </h1>
           <p className="mt-1 text-sm text-muted">
@@ -233,7 +233,7 @@ export default function DompetPage() {
             }
             className="flip-btn-secondary inline-flex h-10 cursor-pointer items-center gap-2 px-4 text-sm"
           >
-            <ArrowLeftRight className="h-4 w-4 stroke-[1.75] text-primary" />
+            <ArrowLeftRight className="h-4 w-4 stroke-[1.5] text-primary" />
             Transfer antar dompet
           </button>
 
@@ -242,7 +242,7 @@ export default function DompetPage() {
             onClick={openAddModal}
             className="flip-btn-gold inline-flex h-10 cursor-pointer items-center gap-2 px-5 text-sm"
           >
-            <Plus className="h-4 w-4 stroke-[2]" />
+            <Plus className="h-4 w-4 stroke-[1.5]" />
             Tambah dompet
           </button>
         </div>
@@ -251,7 +251,7 @@ export default function DompetPage() {
       {/* Total Saldo Banner */}
       <div className="flip-card border-l-4 border-l-gold bg-cream/70 p-6 dark:bg-surface">
         <p className="text-xs font-medium text-muted">Total saldo aktif</p>
-        <p className="mt-2 font-mono text-3xl font-bold tabular-nums tracking-tight text-foreground">
+        <p className="mt-2 font-mono text-3xl font-semibold tabular-nums tracking-tight text-foreground">
           {formatRupiah(totalBalance)}
         </p>
         <p className="mt-2 text-xs text-muted">
@@ -260,7 +260,7 @@ export default function DompetPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-negative/25 bg-negative/8 px-4 py-3 text-sm text-negative">
+        <div className="rounded-xl border border-coral/35 bg-coral/10 px-4 py-3 text-sm font-medium text-coral-dark dark:text-coral-light">
           {error}
         </div>
       )}
@@ -276,7 +276,7 @@ export default function DompetPage() {
           ))}
         </div>
       ) : activeWallets.length === 0 ? (
-        <div className="rounded-xl border border-border bg-surface p-10 text-center">
+        <div className="flip-card p-10 text-center">
           <p className="text-sm font-medium text-foreground">
             Belum ada dompet aktif
           </p>
@@ -338,7 +338,7 @@ export default function DompetPage() {
                 <div className="mt-5 flex items-end justify-between gap-3">
                   <div>
                     <p className="text-xs text-muted">Saldo saat ini</p>
-                    <p className="mt-1 font-mono text-xl font-medium tabular-nums text-foreground">
+                    <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
                       {formatRupiah(wallet.currentBalance)}
                     </p>
                   </div>
@@ -346,10 +346,10 @@ export default function DompetPage() {
                   <button
                     type="button"
                     onClick={() => openReconcileModal(wallet)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--surface-muted)]"
+                    className="flip-btn-secondary inline-flex h-8 cursor-pointer items-center gap-2 px-3 text-xs"
                   >
-                    <Scale className="h-3.5 w-3.5" />
-                    Sesuaikan Saldo
+                    <Scale className="h-4 w-4 stroke-[1.5]" />
+                    Sesuaikan saldo
                   </button>
                 </div>
               </div>
@@ -364,11 +364,11 @@ export default function DompetPage() {
           <button
             type="button"
             onClick={() => setShowArchived((v) => !v)}
-            className="text-xs font-medium text-[var(--muted)] underline-offset-4 hover:text-[var(--foreground)] hover:underline"
+            className="cursor-pointer text-xs font-medium text-muted underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
             {showArchived
-              ? `Sembunyikan Dompet Diarsipkan (${archivedWallets.length})`
-              : `Lihat Dompet Diarsipkan (${archivedWallets.length})`}
+              ? `Sembunyikan dompet diarsipkan (${archivedWallets.length})`
+              : `Lihat dompet diarsipkan (${archivedWallets.length})`}
           </button>
 
           {showArchived && (
@@ -378,23 +378,23 @@ export default function DompetPage() {
                 return (
                   <div
                     key={wallet.id}
-                    className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)]/60 p-4 opacity-80"
+                    className="flip-card flex items-center justify-between p-4 opacity-80"
                   >
                     <div className="flex items-center gap-3">
-                      <div
-                        className="flex h-10 w-10 items-center justify-center rounded-xl"
-                        style={{
-                          backgroundColor: `${wallet.color}20`,
-                          color: wallet.color,
-                        }}
-                      >
-                        <Icon className="h-5 w-5" />
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted">
+                        <Icon className="h-4 w-4 stroke-[1.5]" />
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-[var(--foreground)]">
-                          {wallet.name}
-                        </p>
-                        <p className="text-xs text-[var(--muted)]">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="h-2 w-2 rounded-full"
+                            style={{ backgroundColor: wallet.color }}
+                          />
+                          <p className="text-sm font-semibold text-foreground">
+                            {wallet.name}
+                          </p>
+                        </div>
+                        <p className="font-mono text-xs tabular-nums text-muted">
                           {formatRupiah(wallet.currentBalance)}
                         </p>
                       </div>
@@ -403,9 +403,9 @@ export default function DompetPage() {
                     <button
                       type="button"
                       onClick={() => handleToggleArchive(wallet)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
+                      className="flip-btn-secondary inline-flex h-8 cursor-pointer items-center gap-2 px-3 text-xs"
                     >
-                      <ArchiveRestore className="h-3.5 w-3.5" />
+                      <ArchiveRestore className="h-4 w-4 stroke-[1.5]" />
                       Pulihkan
                     </button>
                   </div>
@@ -418,25 +418,31 @@ export default function DompetPage() {
 
       {/* Add / Edit Wallet Modal */}
       {walletModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[var(--foreground)]">
-                {editingWallet ? "Ubah Dompet" : "Tambah Dompet"}
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setWalletModalOpen(false);
+          }}
+        >
+          <div className="flip-modal w-full max-w-md p-6">
+            <div className="flip-divider mb-4 flex items-center justify-between pb-3">
+              <h2 className="text-lg font-semibold text-foreground">
+                {editingWallet ? "Ubah dompet" : "Tambah dompet"}
               </h2>
               <button
                 type="button"
                 onClick={() => setWalletModalOpen(false)}
-                className="rounded-lg p-1 text-[var(--muted)] hover:bg-[var(--surface-muted)]"
+                aria-label="Tutup"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
             <form onSubmit={handleSaveWallet} className="space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
-                  Nama Dompet
+                <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
+                  Nama dompet
                 </label>
                 <input
                   type="text"
@@ -444,19 +450,19 @@ export default function DompetPage() {
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="Contoh: BCA, GoPay, Dompet Tunai"
-                  className="flip-input h-11 w-full px-3.5 text-sm"
+                  className="flip-input h-10 w-full px-3 text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
+                  <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
                     Tipe
                   </label>
                   <select
                     value={formType}
                     onChange={(e) => setFormType(e.target.value as WalletType)}
-                    className="flip-input h-11 w-full px-3.5 text-sm"
+                    className="flip-input h-10 w-full px-3 text-sm"
                   >
                     <option value="cash">Tunai</option>
                     <option value="bank">Bank</option>
@@ -466,8 +472,8 @@ export default function DompetPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
-                    Saldo Awal (Rp)
+                  <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
+                    Saldo awal (Rp)
                   </label>
                   <RupiahInput
                     allowNegative
@@ -479,7 +485,7 @@ export default function DompetPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[var(--muted)]">
+                <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
                   Ikon
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -490,13 +496,13 @@ export default function DompetPage() {
                         key={opt.value}
                         type="button"
                         onClick={() => setFormIcon(opt.value)}
-                        className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs ${
+                        className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                           formIcon === opt.value
-                            ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]"
-                            : "border-[var(--border)] text-[var(--foreground)]"
+                            ? "border-primary bg-primary-bg text-primary-dark dark:text-primary"
+                            : "border-border text-foreground hover:bg-surface-muted"
                         }`}
                       >
-                        <Icon className="h-3.5 w-3.5" />
+                        <Icon className="h-4 w-4 stroke-[1.5]" />
                         {opt.label}
                       </button>
                     );
@@ -505,7 +511,7 @@ export default function DompetPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[var(--muted)]">
+                <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
                   Warna
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -515,10 +521,10 @@ export default function DompetPage() {
                       type="button"
                       onClick={() => setFormColor(c)}
                       aria-label={`Pilih warna ${c}`}
-                      className={`h-7 w-7 rounded-full border-2 ${
+                      className={`h-7 w-7 cursor-pointer rounded-full border border-transparent ${
                         formColor === c
-                          ? "border-[var(--foreground)] scale-110"
-                          : "border-transparent"
+                          ? "ring-2 ring-foreground ring-offset-2 ring-offset-surface"
+                          : ""
                       }`}
                       style={{ backgroundColor: c }}
                     />
@@ -530,16 +536,16 @@ export default function DompetPage() {
                 <button
                   type="button"
                   onClick={() => setWalletModalOpen(false)}
-                  className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--foreground)]"
+                  className="flip-btn-secondary h-10 cursor-pointer px-4 text-sm"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingWallet}
-                  className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                  className="flip-btn-gold h-10 cursor-pointer px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {savingWallet ? "Menyimpan..." : "Simpan"}
+                  {savingWallet ? "Menyimpan" : "Simpan"}
                 </button>
               </div>
             </form>
@@ -549,34 +555,40 @@ export default function DompetPage() {
 
       {/* Reconcile Modal */}
       {reconcilingWallet && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[var(--foreground)]">
-                Sesuaikan Saldo
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setReconcilingWallet(null);
+          }}
+        >
+          <div className="flip-modal w-full max-w-md p-6">
+            <div className="flip-divider mb-4 flex items-center justify-between pb-3">
+              <h2 className="text-lg font-semibold text-foreground">
+                Sesuaikan saldo
               </h2>
               <button
                 type="button"
                 onClick={() => setReconcilingWallet(null)}
-                className="rounded-lg p-1 text-[var(--muted)] hover:bg-[var(--surface-muted)]"
+                aria-label="Tutup"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
 
             <form onSubmit={handleReconcile} className="space-y-4">
-              <div className="rounded-xl bg-[var(--surface-muted)] p-3">
-                <p className="text-xs text-[var(--muted)]">
+              <div className="rounded-xl border border-border bg-surface-muted p-3">
+                <p className="text-xs text-muted">
                   Saldo tercatat di Arta ({reconcilingWallet.name})
                 </p>
-                <p className="mt-0.5 text-lg font-bold text-[var(--foreground)]">
+                <p className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-foreground">
                   {formatRupiah(reconcilingWallet.currentBalance)}
                 </p>
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
-                  Saldo Asli Sekarang (Rp)
+                <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
+                  Saldo asli sekarang (Rp)
                 </label>
                 <RupiahInput
                   required
@@ -591,21 +603,21 @@ export default function DompetPage() {
               <div
                 className={`rounded-xl border p-3 text-xs ${
                   reconcileDiff < 0
-                    ? "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                    ? "border-coral/35 bg-coral/10 text-coral-dark dark:text-coral-light"
                     : reconcileDiff > 0
-                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                    : "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--muted)]"
+                    ? "border-positive/35 bg-positive/10 text-positive"
+                    : "border-border bg-surface-muted text-muted"
                 }`}
               >
                 {reconcileDiff < 0 ? (
                   <span>
                     Selisih {formatRupiah(reconcileDiff)} akan dicatat sebagai{" "}
-                    <strong>Pengeluaran: Penyesuaian / Lupa Dicatat</strong>
+                    <strong>Pengeluaran: penyesuaian / lupa dicatat</strong>
                   </span>
                 ) : reconcileDiff > 0 ? (
                   <span>
                     Selisih +{formatRupiah(reconcileDiff)} akan dicatat sebagai{" "}
-                    <strong>Pemasukan: Penyesuaian Saldo (Lebih)</strong>
+                    <strong>Pemasukan: penyesuaian saldo (lebih)</strong>
                   </span>
                 ) : (
                   <span>Saldo sudah cocok</span>
@@ -616,16 +628,16 @@ export default function DompetPage() {
                 <button
                   type="button"
                   onClick={() => setReconcilingWallet(null)}
-                  className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--foreground)]"
+                  className="flip-btn-secondary h-10 cursor-pointer px-4 text-sm"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={reconciling || reconcileDiff === 0}
-                  className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                  className="flip-btn-teal h-10 cursor-pointer px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {reconciling ? "Menyimpan..." : "Simpan Penyesuaian"}
+                  {reconciling ? "Menyimpan" : "Simpan penyesuaian"}
                 </button>
               </div>
             </form>
