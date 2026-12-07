@@ -120,6 +120,48 @@ export interface DashboardSummary {
   criticalBudgets: BudgetStatusItem[];
   recentTransactions: TransactionWithRelations[];
   lastIncomeDate: string | null;
+  upcomingBills: RecurringBillWithRelations[];
+}
+
+export type RecurringFrequency = "monthly" | "weekly" | "yearly";
+export type RecurringDueStatus =
+  | "overdue"
+  | "due_today"
+  | "due_soon"
+  | "upcoming";
+
+export interface RecurringBillWithRelations {
+  id: string;
+  userId: string;
+  name: string;
+  amount: number;
+  walletId: string;
+  walletName: string;
+  walletColor: string;
+  walletIcon: string;
+  categoryId: string | null;
+  categoryName: string | null;
+  categoryColor: string | null;
+  categoryIcon: string | null;
+  frequency: RecurringFrequency;
+  dueDay: number;
+  dueMonth: number | null;
+  nextDueDate: string; // YYYY-MM-DD
+  lastPaidDate: string | null;
+  note: string;
+  isActive: boolean;
+  status: RecurringDueStatus;
+  daysUntilDue: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface RecurringSummary {
+  bills: RecurringBillWithRelations[];
+  monthlyFixedEstimate: number;
+  overdueCount: number;
+  dueSoonCount: number;
+  activeCount: number;
 }
 
 export interface ParsedQuickInput {
@@ -130,5 +172,6 @@ export interface ParsedQuickInput {
   toWalletId: string | null;
   categoryId: string | null;
   note: string;
+  date: string | null;
   isValid: boolean;
 }
