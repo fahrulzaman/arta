@@ -1,17 +1,34 @@
 "use client";
 
-import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Loader2, X } from "lucide-react";
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Calendar, Check, Loader2, X } from "lucide-react";
 import type { Category, TransactionType, Wallet } from "@/db/schema";
-import { formatRupiah, getTodayDateString } from "@/lib/format";
+import {
+  formatRupiah,
+  formatShortDateID,
+  getTodayDateString,
+} from "@/lib/format";
 import { parseQuickInput } from "@/lib/quick-parser";
 import { getIconComponent } from "@/components/icon-map";
+import { RupiahInput } from "@/components/rupiah-input";
 
 interface QuickEntryModalProps {
   open: boolean;
   onClose: () => void;
   initialType?: TransactionType;
+  initialAmount?: number;
   initialWalletId?: string;
+  initialToWalletId?: string;
+  initialCategoryId?: string;
+  initialNote?: string;
+  initialDate?: string;
 }
 
 const TYPE_LABELS: Record<TransactionType, string> = {
@@ -27,11 +44,22 @@ const QUICK_AMOUNTS = [
   { label: "+100rb", value: 100_000 },
 ];
 
+function formatThousandsID(raw: string): string {
+  const digits = raw.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+  if (!digits) return "";
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
 export function QuickEntryModal({
   open,
   onClose,
   initialType,
+  initialAmount,
   initialWalletId,
+  initialToWalletId,
+  initialCategoryId,
+  initialNote,
+  initialDate,
 }: QuickEntryModalProps) {
   const [toast, setToast] = useState<string | null>(null);
 
@@ -47,7 +75,12 @@ export function QuickEntryModal({
         <QuickEntryModalContent
           onClose={onClose}
           initialType={initialType}
+          initialAmount={initialAmount}
           initialWalletId={initialWalletId}
+          initialToWalletId={initialToWalletId}
+          initialCategoryId={initialCategoryId}
+          initialNote={initialNote}
+          initialDate={initialDate}
           onSuccessToast={(msg) => setToast(msg)}
         />
       ) : null}
@@ -56,9 +89,9 @@ export function QuickEntryModal({
         <div
           role="status"
           aria-live="polite"
-          className="fixed right-4 bottom-20 z-50 flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg md:bottom-6"
+          className="fixed right-4 bottom-20 z-50 flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-teal)] md:bottom-6"
         >
-          <Check className="h-4 w-4 shrink-0" />
+          <Check className="h-4 w-4 shrink-0 stroke-[2]" />
           <span>{toast}</span>
         </div>
       ) : null}
@@ -69,31 +102,58 @@ export function QuickEntryModal({
 function QuickEntryModalContent({
   onClose,
   initialType,
+  initialAmount,
   initialWalletId,
+  initialToWalletId,
+  initialCategoryId,
+  initialNote,
+  initialDate,
   onSuccessToast,
 }: {
   onClose: () => void;
   initialType?: TransactionType;
+  initialAmount?: number;
   initialWalletId?: string;
+  initialToWalletId?: string;
+  initialCategoryId?: string;
+  initialNote?: string;
+  initialDate?: string;
   onSuccessToast: (message: string) => void;
 }) {
+  const quickInputRef = useRef<HTMLInputElement>(null);
+
   const [wallets, setWallets] = useState<Wallet[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loadingOptions, setLoadingOptions] = useState(true);
 
   const [quickText, setQuickText] = useState("");
   const [type, setType] = useState<TransactionType>(initialType ?? "expense");
-  const [amountInput, setAmountInput] = useState("");
+  const [amountInput, setAmountInput] = useState(
+    initialAmount && initialAmount > 0
+      ? formatThousandsID(String(Math.round(initialAmount)))
+      : ""
+  );
   const [walletId, setWalletId] = useState(initialWalletId ?? "");
-  const [toWalletId, setToWalletId] = useState("");
-  const [categoryId, setCategoryId] = useState("");
-  const [note, setNote] = useState("");
-  const [date, setDate] = useState("");
+  const [toWalletId, setToWalletId] = useState(initialToWalletId ?? "");
+  const [categoryId, setCategoryId] = useState(initialCategoryId ?? "");
+  const [note, setNote] = useState(initialNote ?? "");
+  const [date, setDate] = useState(initialDate ?? "");
+  const [todayStr, setTodayStr] = useState("");
 
   useEffect(() => {
     startTransition(() => {
-      setDate(getTodayDateString());
+      const today = getTodayDateString();
+      setTodayStr(today);
+      if (!initialDate) {
+        setDate(today);
+      }
     });
+  }, [initialDate]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth >= 768) {
+      quickInputRef.current?.focus();
+    }
   }, []);
 
   const [submitting, setSubmitting] = useState(false);
@@ -145,8 +205,8 @@ function QuickEntryModalContent({
   }, [onClose]);
 
   const parsedQuick = useMemo(
-    () => parseQuickInput(quickText, wallets, categories),
-    [quickText, wallets, categories]
+    () => parseQuickInput(quickText, wallets, categories, todayStr || undefined),
+    [quickText, wallets, categories, todayStr]
   );
 
   const filteredCategories = useMemo(
@@ -166,15 +226,18 @@ function QuickEntryModalContent({
     [categories]
   );
 
-  const submitTransaction = async (payload: {
-    type: TransactionType;
-    amount: number;
-    walletId: string;
-    toWalletId?: string | null;
-    categoryId?: string | null;
-    note: string;
-    date: string;
-  }) => {
+  const submitTransaction = async (
+    payload: {
+      type: TransactionType;
+      amount: number;
+      walletId: string;
+      toWalletId?: string | null;
+      categoryId?: string | null;
+      note: string;
+      date: string;
+    },
+    keepOpen = false
+  ) => {
     setSubmitting(true);
     setError(null);
     try {
@@ -189,8 +252,16 @@ function QuickEntryModalContent({
         return;
       }
       window.dispatchEvent(new CustomEvent("arta:data-changed"));
-      onSuccessToast(`${TYPE_LABELS[payload.type]} ${formatRupiah(payload.amount)} tersimpan`);
-      onClose();
+      onSuccessToast(
+        `${TYPE_LABELS[payload.type]} ${formatRupiah(payload.amount)} tersimpan`
+      );
+      if (keepOpen) {
+        setAmountInput("");
+        setNote("");
+        setQuickText("");
+      } else {
+        onClose();
+      }
     } catch {
       setError("Terjadi kesalahan jaringan saat menyimpan transaksi.");
     } finally {
@@ -212,14 +283,14 @@ function QuickEntryModalContent({
       categoryId:
         parsedQuick.type === "transfer" ? null : parsedQuick.categoryId,
       note: parsedQuick.note,
-      date: getTodayDateString(),
+      date: parsedQuick.date ?? getTodayDateString(),
     });
   };
 
   const handleApplyToForm = () => {
     setType(parsedQuick.type);
     if (parsedQuick.amount) {
-      setAmountInput(String(parsedQuick.amount));
+      setAmountInput(formatThousandsID(String(parsedQuick.amount)));
     }
     if (parsedQuick.walletId) {
       setWalletId(parsedQuick.walletId);
@@ -233,11 +304,13 @@ function QuickEntryModalContent({
     if (parsedQuick.note) {
       setNote(parsedQuick.note);
     }
+    if (parsedQuick.date) {
+      setDate(parsedQuick.date);
+    }
     setError(null);
   };
 
-  const handleFormSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitForm = async (keepOpen: boolean) => {
     const numericAmount = Number(amountInput.replace(/\D/g, ""));
     if (!numericAmount || numericAmount <= 0) {
       setError("Masukkan nominal transaksi yang valid.");
@@ -261,20 +334,28 @@ function QuickEntryModalContent({
       return;
     }
 
-    await submitTransaction({
-      type,
-      amount: numericAmount,
-      walletId,
-      toWalletId: type === "transfer" ? toWalletId : null,
-      categoryId: type === "transfer" ? null : categoryId || null,
-      note: note.trim(),
-      date: date || getTodayDateString(),
-    });
+    await submitTransaction(
+      {
+        type,
+        amount: numericAmount,
+        walletId,
+        toWalletId: type === "transfer" ? toWalletId : null,
+        categoryId: type === "transfer" ? null : categoryId || null,
+        note: note.trim(),
+        date: date || getTodayDateString(),
+      },
+      keepOpen
+    );
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitForm(false);
   };
 
   const handleIncrementAmount = (delta: number) => {
     const current = Number(amountInput.replace(/\D/g, "")) || 0;
-    setAmountInput(String(current + delta));
+    setAmountInput(formatThousandsID(String(current + delta)));
   };
 
   const numericAmountPreview = Number(amountInput.replace(/\D/g, "")) || 0;
@@ -294,7 +375,10 @@ function QuickEntryModalContent({
       >
         <div className="flip-divider flex items-center justify-between pb-4">
           <div>
-            <h2 id="quick-entry-title" className="text-lg font-bold text-foreground">
+            <h2
+              id="quick-entry-title"
+              className="text-lg font-bold text-foreground"
+            >
               Catat transaksi
             </h2>
             <p className="text-xs text-muted">
@@ -324,6 +408,7 @@ function QuickEntryModalContent({
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
+              ref={quickInputRef}
               type="text"
               value={quickText}
               onChange={(e) => setQuickText(e.target.value)}
@@ -333,7 +418,7 @@ function QuickEntryModalContent({
                   void handleQuickSubmit();
                 }
               }}
-              placeholder='Contoh: "kopi 25rb e-wallet" atau "tf 500rb bank ke tunai"'
+              placeholder='Contoh: "kemarin kopi 25rb gopay" atau "tf 500rb bank ke tunai"'
               className="flip-input h-10 flex-1 px-3 text-sm"
             />
             <button
@@ -342,7 +427,9 @@ function QuickEntryModalContent({
               onClick={() => void handleQuickSubmit()}
               className="flip-btn-gold inline-flex h-10 cursor-pointer items-center justify-center gap-2 px-5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin stroke-[1.75]" /> : null}
+              {submitting ? (
+                <Loader2 className="h-4 w-4 animate-spin stroke-[1.75]" />
+              ) : null}
               Simpan cepat
             </button>
           </div>
@@ -375,6 +462,12 @@ function QuickEntryModalContent({
                       : "—"}
                   </span>
                 )}
+                {parsedQuick.date ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary-bg px-2.5 py-1 font-semibold text-primary-dark dark:text-primary">
+                    <Calendar className="h-3 w-3 stroke-[1.75]" />
+                    {formatShortDateID(parsedQuick.date)}
+                  </span>
+                ) : null}
                 {parsedQuick.note ? (
                   <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-foreground-secondary">
                     {parsedQuick.note}
@@ -393,55 +486,58 @@ function QuickEntryModalContent({
         </section>
 
         {/* Section 2: Form 3-Tap */}
-        <form onSubmit={(e) => void handleFormSubmit(e)} className="mt-5 space-y-4">
+        <form
+          onSubmit={(e) => void handleFormSubmit(e)}
+          className="mt-5 space-y-4"
+        >
           {/* Tipe Transaksi */}
-          <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-surface-muted p-1">
-            {(["expense", "income", "transfer"] as TransactionType[]).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => {
-                  setType(t);
-                  setCategoryId("");
-                }}
-                className={`rounded-lg py-2 text-xs font-semibold transition-colors sm:text-sm ${
-                  type === t
-                    ? "bg-surface text-foreground shadow-xs"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {TYPE_LABELS[t]}
-              </button>
-            ))}
+          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border-2 border-border bg-cream p-1">
+            {(["expense", "income", "transfer"] as TransactionType[]).map(
+              (t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => {
+                    setType(t);
+                    setCategoryId("");
+                  }}
+                  className={`cursor-pointer rounded-xl py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                    type === t
+                      ? "bg-primary text-white shadow-[var(--shadow-teal)]"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  {TYPE_LABELS[t]}
+                </button>
+              )
+            )}
           </div>
 
           {/* Nominal */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted">
+            <label className="mb-1.5 block text-xs font-semibold text-muted">
               Nominal (Rp)
             </label>
-            <input
-              type="text"
-              inputMode="numeric"
+            <RupiahInput
+              size="lg"
               value={amountInput}
-              onChange={(e) => setAmountInput(e.target.value.replace(/\D/g, ""))}
+              onValueChange={setAmountInput}
               placeholder="0"
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 font-mono text-2xl font-bold outline-none transition-colors focus:border-emerald-500"
             />
-            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1.5">
                 {QUICK_AMOUNTS.map((chip) => (
                   <button
                     key={chip.value}
                     type="button"
                     onClick={() => handleIncrementAmount(chip.value)}
-                    className="rounded-lg border border-border bg-surface-muted/70 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-surface-muted"
+                    className="cursor-pointer rounded-full border-2 border-border bg-cream px-3 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary-bg"
                   >
                     {chip.label}
                   </button>
                 ))}
               </div>
-              <span className="text-xs font-medium text-muted">
+              <span className="font-mono text-xs font-semibold tabular-nums text-muted">
                 {numericAmountPreview > 0
                   ? formatRupiah(numericAmountPreview)
                   : "Rp 0"}
@@ -451,11 +547,13 @@ function QuickEntryModalContent({
 
           {/* Dompet */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted">
+            <label className="mb-1.5 block text-xs font-semibold text-muted">
               {type === "transfer" ? "Dari Dompet" : "Dompet"}
             </label>
             {loadingOptions ? (
-              <div className="h-10 animate-pulse rounded-xl bg-surface-muted" />
+              <div className="rounded-xl border-2 border-border bg-cream px-3 py-2.5 text-xs text-muted">
+                Memuat daftar dompet...
+              </div>
             ) : wallets.length === 0 ? (
               <p className="text-xs text-muted">Belum ada dompet aktif.</p>
             ) : (
@@ -468,13 +566,16 @@ function QuickEntryModalContent({
                       key={w.id}
                       type="button"
                       onClick={() => setWalletId(w.id)}
-                      className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-medium transition-colors ${
+                      className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 px-3 py-2 text-left text-xs font-semibold transition-colors ${
                         selected
-                          ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                          : "border-border bg-background hover:bg-surface-muted"
+                          ? "border-primary bg-primary-bg text-primary-dark dark:text-primary"
+                          : "border-border bg-surface text-foreground hover:border-primary/50 hover:bg-cream"
                       }`}
                     >
-                      <Icon className="h-4 w-4 shrink-0" style={{ color: w.color }} />
+                      <Icon
+                        className="h-4 w-4 shrink-0"
+                        style={{ color: w.color }}
+                      />
                       <span className="truncate">{w.name}</span>
                     </button>
                   );
@@ -486,7 +587,7 @@ function QuickEntryModalContent({
           {/* Dompet Tujuan (Transfer) */}
           {type === "transfer" ? (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-muted">
+              <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Ke Dompet Tujuan
               </label>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -500,13 +601,16 @@ function QuickEntryModalContent({
                         key={w.id}
                         type="button"
                         onClick={() => setToWalletId(w.id)}
-                        className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-medium transition-colors ${
+                        className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 px-3 py-2 text-left text-xs font-semibold transition-colors ${
                           selected
-                            ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                            : "border-border bg-background hover:bg-surface-muted"
+                            ? "border-primary bg-primary-bg text-primary-dark dark:text-primary"
+                            : "border-border bg-surface text-foreground hover:border-primary/50 hover:bg-cream"
                         }`}
                       >
-                        <Icon className="h-4 w-4 shrink-0" style={{ color: w.color }} />
+                        <Icon
+                          className="h-4 w-4 shrink-0"
+                          style={{ color: w.color }}
+                        />
                         <span className="truncate">{w.name}</span>
                       </button>
                     );
@@ -516,7 +620,7 @@ function QuickEntryModalContent({
           ) : (
             /* Kategori */
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-muted">
+              <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Kategori
               </label>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -528,13 +632,16 @@ function QuickEntryModalContent({
                       key={c.id}
                       type="button"
                       onClick={() => setCategoryId(selected ? "" : c.id)}
-                      className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-medium transition-colors ${
+                      className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 px-3 py-2 text-left text-xs font-semibold transition-colors ${
                         selected
-                          ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                          : "border-border bg-background hover:bg-surface-muted"
+                          ? "border-primary bg-primary-bg text-primary-dark dark:text-primary"
+                          : "border-border bg-surface text-foreground hover:border-primary/50 hover:bg-cream"
                       }`}
                     >
-                      <Icon className="h-4 w-4 shrink-0" style={{ color: c.color }} />
+                      <Icon
+                        className="h-4 w-4 shrink-0"
+                        style={{ color: c.color }}
+                      />
                       <span className="truncate">{c.name}</span>
                     </button>
                   );
@@ -546,7 +653,7 @@ function QuickEntryModalContent({
           {/* Catatan & Tanggal */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-muted">
+              <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Catatan
               </label>
               <input
@@ -554,37 +661,50 @@ function QuickEntryModalContent({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Opsional, misal: Kopi susu"
-                className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm outline-none transition-colors focus:border-emerald-500"
+                className="flip-input w-full px-3.5 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-muted">
+              <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Tanggal
               </label>
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm outline-none transition-colors focus:border-emerald-500"
+                className="flip-input w-full px-3.5 py-2 text-sm"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2">
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+              className="flip-btn-secondary cursor-pointer px-4 py-2.5 text-sm"
             >
               Batal
             </button>
             <button
+              type="button"
+              disabled={submitting}
+              onClick={() => void submitForm(true)}
+              className="flip-btn-secondary inline-flex cursor-pointer items-center gap-2 px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {submitting ? (
+                <Loader2 className="h-4 w-4 animate-spin stroke-[1.75]" />
+              ) : null}
+              Simpan &amp; Lagi
+            </button>
+            <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flip-btn-gold inline-flex cursor-pointer items-center gap-2 px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              Simpan Transaksi
+              {submitting ? (
+                <Loader2 className="h-4 w-4 animate-spin stroke-[1.75]" />
+              ) : null}
+              Simpan transaksi
             </button>
           </div>
         </form>

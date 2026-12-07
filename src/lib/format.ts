@@ -110,3 +110,36 @@ export function shiftMonth(monthStr: string, delta: number): string {
   const newMonth = String(date.getMonth() + 1).padStart(2, "0");
   return `${newYear}-${newMonth}`;
 }
+
+const idrFormatter = new Intl.NumberFormat("id-ID");
+
+export function formatThousandsInput(
+  raw: string | number,
+  options?: { allowNegative?: boolean }
+): string {
+  const str = String(raw);
+  const allowNegative = Boolean(options?.allowNegative);
+  const isNegative = allowNegative && str.trimStart().startsWith("-");
+  const digits = str.replace(/\D/g, "");
+
+  if (!digits) {
+    return isNegative ? "-" : "";
+  }
+
+  const normalized = digits.replace(/^0+(?=\d)/, "");
+  const formatted = idrFormatter.format(Number(normalized));
+  return isNegative && normalized !== "0" ? `-${formatted}` : formatted;
+}
+
+export function parseRupiahInput(
+  raw: string,
+  options?: { allowNegative?: boolean }
+): number {
+  const allowNegative = Boolean(options?.allowNegative);
+  const trimmed = raw.trim();
+  const isNegative = allowNegative && trimmed.startsWith("-");
+  const digits = trimmed.replace(/\D/g, "");
+  if (!digits) return Number.NaN;
+  const value = Number(digits);
+  return isNegative && value !== 0 ? -value : value;
+}

@@ -5,8 +5,10 @@ import {
   formatMonthID,
   formatRupiah,
   formatShortDateID,
+  formatThousandsInput,
   getCurrentMonthString,
   getTodayDateString,
+  parseRupiahInput,
   shiftMonth,
 } from "../format";
 
@@ -37,5 +39,24 @@ describe("format utilities", () => {
     expect(getCurrentMonthString(sample)).toBe("2026-04");
     expect(shiftMonth("2026-01", -1)).toBe("2025-12");
     expect(shiftMonth("2026-12", 1)).toBe("2027-01");
+  });
+
+  it("formats and parses Rupiah input strings with thousands separators", () => {
+    expect(formatThousandsInput("25000")).toBe("25.000");
+    expect(formatThousandsInput("1500000")).toBe("1.500.000");
+    expect(formatThousandsInput("0")).toBe("0");
+    expect(formatThousandsInput("")).toBe("");
+    expect(formatThousandsInput("-50000", { allowNegative: true })).toBe(
+      "-50.000"
+    );
+    expect(formatThousandsInput("-50000")).toBe("50.000");
+
+    expect(parseRupiahInput("250.000")).toBe(250000);
+    expect(parseRupiahInput("0")).toBe(0);
+    expect(parseRupiahInput("-50.000", { allowNegative: true })).toBe(-50000);
+    expect(Number.isNaN(parseRupiahInput(""))).toBe(true);
+    expect(Number.isNaN(parseRupiahInput("-", { allowNegative: true }))).toBe(
+      true
+    );
   });
 });

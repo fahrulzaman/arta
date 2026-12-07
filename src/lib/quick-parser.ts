@@ -1,4 +1,5 @@
 import type { Category, TransactionType, Wallet } from "@/db/schema";
+import { getTodayDateString } from "./format";
 import type { ParsedQuickInput } from "./types";
 
 const WALLET_ALIASES: Record<string, string[]> = {
@@ -162,10 +163,79 @@ function matchCategory(
   return fallback || eligible[0] || null;
 }
 
+function shiftDateStr(dateStr: string, deltaDays: number): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  if (!y || !m || !d) return dateStr;
+  const dt = new Date(y, m - 1, d + deltaDays);
+  const year = dt.getFullYear();
+  const month = String(dt.getMonth() + 1).padStart(2, "0");
+  const day = String(dt.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function setDayInMonth(dateStr: string, targetDay: number): string {
+  const [y, m] = dateStr.split("-").map(Number);
+  if (!y || !m) return dateStr;
+  const maxDay = new Date(y, m, 0).getDate();
+  const clamped = Math.max(1, Math.min(targetDay, maxDay));
+  return `${y}-${String(m).padStart(2, "0")}-${String(clamped).padStart(2, "0")}`;
+}
+
+function extractRelativeDate(
+  text: string,
+  today?: string
+): { date: string | null; cleanedText: string } {
+  const getBaseToday = () => today || getTodayDateString();
+
+  // 1. "N hari lalu" (clamp 1..365)
+  const daysAgoRegex = /\b(\d+)\s+hari\s+lalu\b/i;
+  const daysAgoMatch = text.match(daysAgoRegex);
+  if (daysAgoMatch) {
+    const rawDays = parseInt(daysAgoMatch[1], 10);
+    const clampedDays = Math.max(1, Math.min(rawDays, 365));
+    return {
+      date: shiftDateStr(getBaseToday(), -clampedDays),
+      cleanedText: text.replace(daysAgoRegex, " ").replace(/\s+/g, " ").trim(),
+    };
+  }
+
+  // 2. "tgl D" / "tanggal D"
+  const tglRegex = /\b(?:tgl|tanggal)\s+(\d{1,2})\b/i;
+  const tglMatch = text.match(tglRegex);
+  if (tglMatch) {
+    const dayNum = parseInt(tglMatch[1], 10);
+    return {
+      date: setDayInMonth(getBaseToday(), dayNum),
+      cleanedText: text.replace(tglRegex, " ").replace(/\s+/g, " ").trim(),
+    };
+  }
+
+  // 3. "kemarin" / "kmrn"
+  const yesterdayRegex = /\b(?:kemarin|kmrn)\b/i;
+  if (yesterdayRegex.test(text)) {
+    return {
+      date: shiftDateStr(getBaseToday(), -1),
+      cleanedText: text.replace(yesterdayRegex, " ").replace(/\s+/g, " ").trim(),
+    };
+  }
+
+  // 4. "hari ini" / "tadi"
+  const todayRegex = /\b(?:hari\s+ini|tadi)\b/i;
+  if (todayRegex.test(text)) {
+    return {
+      date: getBaseToday(),
+      cleanedText: text.replace(todayRegex, " ").replace(/\s+/g, " ").trim(),
+    };
+  }
+
+  return { date: null, cleanedText: text };
+}
+
 export function parseQuickInput(
   input: string,
   wallets: Wallet[],
-  categories: Category[]
+  categories: Category[],
+  today?: string
 ): ParsedQuickInput {
   const raw = input.trim();
   if (!raw) {
@@ -177,19 +247,22 @@ export function parseQuickInput(
       toWalletId: null,
       categoryId: null,
       note: "",
+      date: null,
       isValid: false,
     };
   }
 
-  const lower = raw.toLowerCase();
+  const { date: parsedDate, cleanedText } = extractRelativeDate(raw, today);
+  const workingText = cleanedText || raw;
+  const lower = workingText.toLowerCase();
 
   // Detect type
   let type: TransactionType = "expense";
-  const isTransfer = /\b(tf|transfer)\b/i.test(raw) || raw.includes("->");
+  const isTransfer = /\b(tf|transfer)\b/i.test(workingText) || workingText.includes("->");
   if (isTransfer) {
     type = "transfer";
   } else if (
-    raw.startsWith("+") ||
+    workingText.startsWith("+") ||
     INCOME_KEYWORDS.some((kw) => new RegExp(`\\b${kw}\\b`, "i").test(lower))
   ) {
     type = "income";
@@ -197,7 +270,7 @@ export function parseQuickInput(
 
   // Extract amount
   let amount: number | null = null;
-  const tokens = raw.split(/\s+/);
+  const tokens = cleanedText ? cleanedText.split(/\s+/) : [];
   const remainingTokens: string[] = [];
 
   for (const token of tokens) {
@@ -216,7 +289,7 @@ export function parseQuickInput(
 
   if (type === "transfer") {
     // Split around "ke" or "->"
-    const transferParts = raw.split(/\s+(?:ke|->)\s+/i);
+    const transferParts = workingText.split(/\s+(?:ke|->)\s+/i);
     if (transferParts.length >= 2) {
       const fromPart = transferParts[0];
       const toPart = transferParts[1];
@@ -225,15 +298,15 @@ export function parseQuickInput(
       walletId = fromWallet?.id ?? null;
       toWalletId = toWallet?.id ?? null;
     } else {
-      const found = matchWallet(raw, wallets);
+      const found = matchWallet(workingText, wallets);
       walletId = found?.id ?? null;
     }
   } else {
-    const found = matchWallet(raw, wallets);
+    const found = matchWallet(workingText, wallets);
     walletId = found?.id ?? wallets.find((w) => !w.isArchived)?.id ?? null;
   }
 
-  const category = matchCategory(raw, type, categories);
+  const category = matchCategory(workingText, type, categories);
   const note = remainingTokens
     .join(" ")
     .replace(/^\+/, "")
@@ -254,7 +327,8 @@ export function parseQuickInput(
     walletId,
     toWalletId,
     categoryId: category?.id ?? null,
-    note: note || raw,
+    note: note || workingText,
+    date: parsedDate,
     isValid,
   };
 }

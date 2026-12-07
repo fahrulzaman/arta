@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowLeftRight,
+  CalendarClock,
   LayoutDashboard,
   Moon,
   PieChart,
@@ -21,13 +22,19 @@ import { QuickEntryModal } from "@/components/quick-entry-modal";
 
 interface QuickEntryOpenDetail {
   type?: TransactionType;
+  amount?: number;
   walletId?: string;
+  toWalletId?: string;
+  categoryId?: string;
+  note?: string;
+  date?: string;
 }
 
 const DESKTOP_NAV_ITEMS = [
   { href: "/", label: "Ringkasan", icon: LayoutDashboard },
   { href: "/transactions", label: "Transaksi", icon: ArrowLeftRight },
   { href: "/budgets", label: "Budget", icon: PieChart },
+  { href: "/recurring", label: "Tagihan", icon: CalendarClock },
   { href: "/wallets", label: "Dompet", icon: Wallet },
   { href: "/settings", label: "Pengaturan", icon: Settings },
 ] as const;
@@ -273,7 +280,12 @@ export function AppShell({
         open={quickEntryOpen}
         onClose={closeQuickEntry}
         initialType={quickEntryPreset.type}
+        initialAmount={quickEntryPreset.amount}
         initialWalletId={quickEntryPreset.walletId}
+        initialToWalletId={quickEntryPreset.toWalletId}
+        initialCategoryId={quickEntryPreset.categoryId}
+        initialNote={quickEntryPreset.note}
+        initialDate={quickEntryPreset.date}
       />
     </div>
   );

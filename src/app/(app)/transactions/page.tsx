@@ -4,6 +4,7 @@ import { Suspense, startTransition, useCallback, useEffect, useMemo, useState } 
 import { useSearchParams } from "next/navigation";
 import {
   ArrowLeftRight,
+  Copy,
   Download,
   Pencil,
   Search,
@@ -11,10 +12,13 @@ import {
   X,
 } from "lucide-react";
 import { getIconComponent } from "@/components/icon-map";
+import { RupiahInput } from "@/components/rupiah-input";
 import {
   formatDateID,
   formatRupiah,
+  formatThousandsInput,
   getTodayDateString,
+  parseRupiahInput,
 } from "@/lib/format";
 import type {
   PeriodPreset,
@@ -205,7 +209,7 @@ function TransaksiContent() {
 
   const openEditModal = (tx: TransactionWithRelations) => {
     setEditingTx(tx);
-    setEditAmount(String(tx.amount));
+    setEditAmount(formatThousandsInput(tx.amount));
     setEditNote(tx.note);
     setEditDate(tx.date);
     setEditCategoryId(tx.categoryId ?? "");
@@ -216,7 +220,7 @@ function TransaksiContent() {
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingTx) return;
-    const parsedAmount = Number(editAmount);
+    const parsedAmount = parseRupiahInput(editAmount);
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) return;
 
     setSavingEdit(true);
@@ -392,13 +396,8 @@ function TransaksiContent() {
 
       {/* List */}
       {loading ? (
-        <div className="space-y-3">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="h-20 animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
-            />
-          ))}
+        <div className="flip-card p-8 text-center text-sm text-muted">
+          Memuat riwayat transaksi...
         </div>
       ) : groupedTransactions.length === 0 ? (
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
@@ -421,12 +420,12 @@ function TransaksiContent() {
                   {getDateLabel(group.date, dateBounds)}
                 </span>
                 <span
-                  className={`text-xs font-semibold ${
+                  className={`font-mono text-xs font-semibold tabular-nums ${
                     group.subtotal > 0
-                      ? "text-emerald-600 dark:text-emerald-400"
+                      ? "text-primary-dark dark:text-primary"
                       : group.subtotal < 0
-                      ? "text-rose-600 dark:text-rose-400"
-                      : "text-[var(--muted)]"
+                      ? "text-coral-dark dark:text-coral-light"
+                      : "text-muted"
                   }`}
                 >
                   {group.subtotal > 0 ? "+" : ""}
@@ -486,11 +485,11 @@ function TransaksiContent() {
 
                       <div className="flex shrink-0 items-center gap-3">
                         <span
-                          className={`text-sm font-semibold ${
+                          className={`font-mono text-sm font-semibold tabular-nums ${
                             tx.type === "income"
-                              ? "text-emerald-600 dark:text-emerald-400"
+                              ? "text-primary-dark dark:text-primary"
                               : tx.type === "expense"
-                              ? "text-rose-600 dark:text-rose-400"
+                              ? "text-coral-dark dark:text-coral-light"
                               : "text-sky-600 dark:text-sky-400"
                           }`}
                         >
@@ -503,21 +502,47 @@ function TransaksiContent() {
                         </span>
 
                         <div className="flex items-center gap-1">
+                          {!tx.isAdjustment ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                window.dispatchEvent(
+                                  new CustomEvent("arta:open-quick-entry", {
+                                    detail: {
+                                      type: tx.type,
+                                      amount: tx.amount,
+                                      walletId: tx.walletId,
+                                      toWalletId: tx.toWalletId ?? undefined,
+                                      categoryId: tx.categoryId ?? undefined,
+                                      note: tx.note,
+                                    },
+                                  })
+                                );
+                              }}
+                              title="Catat lagi"
+                              aria-label="Catat lagi"
+                              className="cursor-pointer rounded-xl border border-transparent p-1.5 text-muted transition-colors hover:border-primary/40 hover:bg-primary-bg hover:text-primary-dark dark:hover:text-primary"
+                            >
+                              <Copy className="h-4 w-4 stroke-[1.75]" />
+                            </button>
+                          ) : null}
                           <button
                             type="button"
                             onClick={() => openEditModal(tx)}
+                            title="Edit transaksi"
                             aria-label="Edit transaksi"
-                            className="rounded-lg p-1.5 text-[var(--muted)] transition hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                            className="cursor-pointer rounded-xl border border-transparent p-1.5 text-muted transition-colors hover:border-border hover:bg-cream hover:text-foreground"
                           >
-                            <Pencil className="h-4 w-4" />
+                            <Pencil className="h-4 w-4 stroke-[1.75]" />
                           </button>
                           <button
                             type="button"
                             onClick={() => setDeletingTx(tx)}
+                            title="Hapus transaksi"
                             aria-label="Hapus transaksi"
-                            className="rounded-lg p-1.5 text-[var(--muted)] transition hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400"
+                            className="cursor-pointer rounded-xl border border-transparent p-1.5 text-muted transition-colors hover:border-coral/40 hover:bg-coral/10 hover:text-coral-dark dark:hover:text-coral-light"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4 stroke-[1.75]" />
                           </button>
                         </div>
                       </div>
@@ -552,13 +577,11 @@ function TransaksiContent() {
                 <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
                   Nominal (Rp)
                 </label>
-                <input
-                  type="number"
-                  min={1}
+                <RupiahInput
                   required
                   value={editAmount}
-                  onChange={(e) => setEditAmount(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                  onValueChange={setEditAmount}
+                  placeholder="25.000"
                 />
               </div>
 

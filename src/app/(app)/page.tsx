@@ -467,6 +467,69 @@ export default function DashboardPage() {
                 )}
               </div>
 
+              {/* Tagihan Jatuh Tempo */}
+              {data.upcomingBills && data.upcomingBills.length > 0 ? (
+                <div className="flip-card p-6">
+                  <div className="flip-divider mb-4 flex items-center justify-between gap-2 pb-3">
+                    <h2 className="text-base font-bold text-foreground">
+                      Tagihan jatuh tempo
+                    </h2>
+                    <Link
+                      href="/recurring"
+                      className="cursor-pointer text-xs font-semibold text-primary-dark hover:underline dark:text-primary"
+                    >
+                      Kelola
+                    </Link>
+                  </div>
+                  <div className="space-y-2.5">
+                    {data.upcomingBills.map((bill) => {
+                      const isOverdue = bill.status === "overdue";
+                      const isToday = bill.status === "due_today";
+                      const badgeLabel = isOverdue
+                        ? "Terlambat"
+                        : isToday
+                          ? "Hari ini"
+                          : `H-${Math.max(1, bill.daysUntilDue)}`;
+                      const badgeClass = isOverdue
+                        ? "bg-coral/15 text-coral-dark border border-coral/35 dark:text-coral-light"
+                        : "bg-gold/20 text-gold-dark border border-gold/40 dark:text-gold";
+
+                      return (
+                        <div
+                          key={bill.id}
+                          className={`flex items-center justify-between gap-3 rounded-xl border border-border border-l-4 bg-cream/60 p-3 dark:bg-background ${
+                            isOverdue ? "border-l-coral" : "border-l-gold"
+                          }`}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
+                              <p className="truncate text-sm font-semibold text-foreground">
+                                {bill.name}
+                              </p>
+                              <span
+                                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${badgeClass}`}
+                              >
+                                {badgeLabel}
+                              </span>
+                            </div>
+                            <p className="mt-1 font-mono text-xs tabular-nums text-muted">
+                              {formatRupiah(bill.amount)} ·{" "}
+                              {formatShortDateID(bill.nextDueDate)}
+                            </p>
+                          </div>
+                          <Link
+                            href={`/recurring?pay=${bill.id}`}
+                            className="flip-btn-teal inline-flex h-8 shrink-0 cursor-pointer items-center px-3 text-xs"
+                          >
+                            Catat bayar
+                          </Link>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
               {/* Peringatan Budget Kritis (>= 80%) */}
               <div className="flip-card p-6">
                 <div className="flip-divider mb-4 flex items-center justify-between gap-2 pb-3">
