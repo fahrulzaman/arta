@@ -1,9 +1,10 @@
 import crypto from "node:crypto";
-import { and, desc, eq, gte, lte, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte, or, sql } from "drizzle-orm";
 import { db, type Database } from "@/db";
 import {
   budgets,
   categories,
+  recurringBills,
   transactions,
   wallets,
   type TransactionType,
@@ -14,12 +15,19 @@ import {
 } from "@/db/seed-user";
 import { getPreviousPeriodRange, resolveDateRange, type ResolveDateRangeInput } from "./date-range";
 import { getCurrentMonthString, getTodayDateString } from "./format";
+import {
+  advanceNextDueDate,
+  estimateMonthlyFixedTotal,
+  getRecurringStatus,
+} from "./recurring";
 import type {
   BudgetStatusItem,
   CategoryBreakdownItem,
   DailyTrendPoint,
   DashboardSummary,
   MonthlyBudgetsResult,
+  RecurringBillWithRelations,
+  RecurringSummary,
   TransactionWithRelations,
   WalletWithBalance,
 } from "./types";
@@ -305,6 +313,7 @@ export async function getDashboardSummary(
     prevExpenseRows,
     recentTransactions,
     monthlyBudgets,
+    recurringSummary,
   ] = await Promise.all([
     getWalletsWithBalances(userId, false, database),
     getTransactionsForUser(
@@ -327,6 +336,7 @@ export async function getDashboardSummary(
       ),
     getTransactionsForUser(userId, { limit: 6 }, database),
     getMonthlyBudgets(userId, range.to.slice(0, 7), database),
+    getRecurringBillsForUser(userId, database, rangeParams.today),
   ]);
 
   const totalBalance = activeWallets.reduce(
@@ -410,6 +420,15 @@ export async function getDashboardSummary(
       : null;
 
   const criticalBudgets = monthlyBudgets.items.filter((b) => b.percentage >= 80);
+  const upcomingBills = recurringSummary.bills
+    .filter(
+      (b) =>
+        b.isActive &&
+        (b.status === "overdue" ||
+          b.status === "due_today" ||
+          b.status === "due_soon")
+    )
+    .slice(0, 4);
 
   return {
     range,
@@ -428,6 +447,7 @@ export async function getDashboardSummary(
     criticalBudgets,
     recentTransactions,
     lastIncomeDate,
+    upcomingBills,
   };
 }
 
@@ -500,5 +520,216 @@ export async function reconcileWalletBalance(
     adjusted: true as const,
     diff,
     transaction: newTx,
+  };
+}
+
+export async function getRecurringBillsForUser(
+  userId: string,
+  database: Database = db,
+  today: string = getTodayDateString()
+): Promise<RecurringSummary> {
+  const [billRows, userWallets, userCategories] = await Promise.all([
+    database
+      .select()
+      .from(recurringBills)
+      .where(eq(recurringBills.userId, userId))
+      .orderBy(desc(recurringBills.isActive), asc(recurringBills.nextDueDate)),
+    database.select().from(wallets).where(eq(wallets.userId, userId)),
+    database.select().from(categories).where(eq(categories.userId, userId)),
+  ]);
+
+  const walletMap = new Map(userWallets.map((w) => [w.id, w]));
+  const categoryMap = new Map(userCategories.map((c) => [c.id, c]));
+
+  const bills: RecurringBillWithRelations[] = billRows.map((bill) => {
+    const w = walletMap.get(bill.walletId);
+    const cat = bill.categoryId ? categoryMap.get(bill.categoryId) : undefined;
+    const { status, daysUntilDue } = getRecurringStatus(
+      bill.nextDueDate,
+      today
+    );
+
+    return {
+      id: bill.id,
+      userId: bill.userId,
+      name: bill.name,
+      amount: bill.amount,
+      walletId: bill.walletId,
+      walletName: w?.name ?? "Dompet",
+      walletColor: w?.color ?? "#64748b",
+      walletIcon: w?.icon ?? "wallet",
+      categoryId: bill.categoryId,
+      categoryName: cat?.name ?? null,
+      categoryColor: cat?.color ?? null,
+      categoryIcon: cat?.icon ?? null,
+      frequency: bill.frequency,
+      dueDay: bill.dueDay,
+      dueMonth: bill.dueMonth,
+      nextDueDate: bill.nextDueDate,
+      lastPaidDate: bill.lastPaidDate,
+      note: bill.note,
+      isActive: bill.isActive,
+      status,
+      daysUntilDue,
+      createdAt: bill.createdAt,
+      updatedAt: bill.updatedAt,
+    };
+  });
+
+  const activeBills = bills.filter((b) => b.isActive);
+  const monthlyFixedEstimate = estimateMonthlyFixedTotal(bills);
+  const overdueCount = activeBills.filter((b) => b.status === "overdue").length;
+  const dueSoonCount = activeBills.filter(
+    (b) => b.status === "due_today" || b.status === "due_soon"
+  ).length;
+
+  return {
+    bills,
+    monthlyFixedEstimate,
+    overdueCount,
+    dueSoonCount,
+    activeCount: activeBills.length,
+  };
+}
+
+export interface PayRecurringBillOverrides {
+  amount?: number;
+  walletId?: string;
+  date?: string;
+  note?: string;
+}
+
+export async function payRecurringBill(
+  userId: string,
+  billId: string,
+  overrides: PayRecurringBillOverrides = {},
+  database: Database = db
+) {
+  return database.transaction(async (tx) => {
+    const billRows = await tx
+      .select()
+      .from(recurringBills)
+      .where(
+        and(eq(recurringBills.id, billId), eq(recurringBills.userId, userId))
+      )
+      .limit(1);
+
+    const bill = billRows[0];
+    if (!bill) {
+      throw new Error("Tagihan rutin tidak ditemukan.");
+    }
+
+    const targetWalletId = overrides.walletId ?? bill.walletId;
+    const walletRows = await tx
+      .select()
+      .from(wallets)
+      .where(and(eq(wallets.id, targetWalletId), eq(wallets.userId, userId)))
+      .limit(1);
+
+    if (!walletRows[0]) {
+      throw new Error("Dompet tidak ditemukan.");
+    }
+
+    const txAmount = Math.round(overrides.amount ?? bill.amount);
+    if (!Number.isFinite(txAmount) || txAmount <= 0) {
+      throw new Error("Nominal pembayaran harus lebih dari 0.");
+    }
+
+    const txDate = overrides.date || getTodayDateString();
+    const txNote =
+      overrides.note !== undefined ? overrides.note : bill.note || bill.name;
+    const now = Date.now();
+
+    const newTx = {
+      id: crypto.randomUUID(),
+      userId,
+      type: "expense" as const,
+      amount: txAmount,
+      walletId: targetWalletId,
+      toWalletId: null,
+      categoryId: bill.categoryId,
+      note: txNote,
+      date: txDate,
+      isAdjustment: false,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    await tx.insert(transactions).values(newTx);
+
+    const nextDueDate = advanceNextDueDate(
+      bill.nextDueDate,
+      bill.frequency,
+      bill.dueDay,
+      bill.dueMonth
+    );
+
+    await tx
+      .update(recurringBills)
+      .set({
+        lastPaidDate: txDate,
+        nextDueDate,
+        updatedAt: now,
+      })
+      .where(
+        and(eq(recurringBills.id, billId), eq(recurringBills.userId, userId))
+      );
+
+    const updatedBill = {
+      ...bill,
+      lastPaidDate: txDate,
+      nextDueDate,
+      updatedAt: now,
+    };
+
+    return {
+      transaction: newTx,
+      bill: updatedBill,
+    };
+  });
+}
+
+export async function skipRecurringBill(
+  userId: string,
+  billId: string,
+  database: Database = db
+) {
+  const billRows = await database
+    .select()
+    .from(recurringBills)
+    .where(
+      and(eq(recurringBills.id, billId), eq(recurringBills.userId, userId))
+    )
+    .limit(1);
+
+  const bill = billRows[0];
+  if (!bill) {
+    throw new Error("Tagihan rutin tidak ditemukan.");
+  }
+
+  const nextDueDate = advanceNextDueDate(
+    bill.nextDueDate,
+    bill.frequency,
+    bill.dueDay,
+    bill.dueMonth
+  );
+  const now = Date.now();
+
+  await database
+    .update(recurringBills)
+    .set({
+      nextDueDate,
+      updatedAt: now,
+    })
+    .where(
+      and(eq(recurringBills.id, billId), eq(recurringBills.userId, userId))
+    );
+
+  return {
+    bill: {
+      ...bill,
+      nextDueDate,
+      updatedAt: now,
+    },
   };
 }

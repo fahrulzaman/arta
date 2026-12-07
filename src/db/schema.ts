@@ -9,6 +9,7 @@ import {
 export type WalletType = "cash" | "bank" | "ewallet" | "other";
 export type CategoryType = "expense" | "income";
 export type TransactionType = "expense" | "income" | "transfer";
+export type RecurringFrequency = "monthly" | "weekly" | "yearly";
 
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
@@ -127,9 +128,46 @@ export const budgets = sqliteTable(
   ]
 );
 
+export const recurringBills = sqliteTable(
+  "recurring_bills",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    amount: integer("amount").notNull(),
+    walletId: text("wallet_id")
+      .notNull()
+      .references(() => wallets.id, { onDelete: "restrict" }),
+    categoryId: text("category_id").references(() => categories.id, {
+      onDelete: "set null",
+    }),
+    frequency: text("frequency").$type<RecurringFrequency>().notNull(),
+    dueDay: integer("due_day").notNull(),
+    dueMonth: integer("due_month"),
+    nextDueDate: text("next_due_date").notNull(),
+    lastPaidDate: text("last_paid_date"),
+    note: text("note").notNull().default(""),
+    isActive: integer("is_active", { mode: "boolean" })
+      .notNull()
+      .default(true),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    index("recurring_bills_user_active_due_idx").on(
+      table.userId,
+      table.isActive,
+      table.nextDueDate
+    ),
+  ]
+);
+
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
 export type Wallet = typeof wallets.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type Transaction = typeof transactions.$inferSelect;
 export type Budget = typeof budgets.$inferSelect;
+export type RecurringBill = typeof recurringBills.$inferSelect;

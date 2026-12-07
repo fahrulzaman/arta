@@ -87,6 +87,23 @@ beforeAll(async () => {
       limit_amount INTEGER NOT NULL,
       created_at INTEGER NOT NULL
     );
+    CREATE TABLE recurring_bills (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      amount INTEGER NOT NULL,
+      wallet_id TEXT NOT NULL REFERENCES wallets(id) ON DELETE RESTRICT,
+      category_id TEXT REFERENCES categories(id) ON DELETE SET NULL,
+      frequency TEXT NOT NULL,
+      due_day INTEGER NOT NULL,
+      due_month INTEGER,
+      next_due_date TEXT NOT NULL,
+      last_paid_date TEXT,
+      note TEXT NOT NULL DEFAULT '',
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
   `);
 });
 
