@@ -21,6 +21,7 @@ import {
   getIconComponent,
 } from "@/components/icon-map";
 import { useTheme, type ThemePreference } from "@/components/theme-provider";
+import { PwaInstallButton } from "@/components/pwa-install-button";
 import type { AuthUser } from "@/lib/types";
 
 interface CategoryItem {
@@ -342,6 +343,21 @@ export default function PengaturanPage() {
               </button>
             );
           })}
+        </div>
+      </section>
+
+      {/* Aplikasi (PWA) */}
+      <section className="flip-card p-6">
+        <div className="flip-divider pb-3">
+          <h2 className="text-base font-bold text-foreground">
+            Aplikasi (PWA)
+          </h2>
+          <p className="mt-0.5 text-xs text-muted">
+            Pasang Arta di layar utama HP atau desktop untuk akses cepat
+          </p>
+        </div>
+        <div className="mt-4">
+          <PwaInstallButton />
         </div>
       </section>
 

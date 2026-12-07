@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
+import { ArtaLogo } from "@/components/arta-logo";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -51,13 +52,8 @@ export default function RegisterPage() {
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <div className="flip-card w-full max-w-md space-y-6 border-t-4 border-t-primary p-6 sm:p-8">
         <div className="flex flex-col items-center text-center">
-          <div className="relative mb-3 flex h-14 w-28 items-center justify-center">
-            <span className="absolute h-11 w-8 -translate-x-5 -rotate-18 rounded-lg border-2 border-[#123332]/20 bg-coral" />
-            <span className="absolute h-11 w-8 translate-x-5 rotate-18 rounded-lg border-2 border-[#123332]/20 bg-sky" />
-            <span className="absolute h-11 w-8 -rotate-6 rounded-lg border-2 border-[#123332]/20 bg-gold" />
-            <span className="relative -rotate-2 rounded-xl border-2 border-[#123332] bg-cream px-4 py-1.5 text-lg font-extrabold tracking-wider text-primary-dark shadow-[var(--shadow-card)]">
-              ARTA
-            </span>
+          <div className="mb-3">
+            <ArtaLogo size="lg" />
           </div>
           <span className="rounded-full border-2 border-border bg-cream px-3 py-0.5 text-[11px] font-bold tracking-wider text-primary-dark">
             BUKU KAS PRIBADI

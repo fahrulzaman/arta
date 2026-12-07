@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Offline — Arta</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff8f7;
+        color: #123332;
+        font-family: system-ui, -apple-system, sans-serif;
+        padding: 24px;
+      }
+      .card {
+        max-width: 380px;
+        width: 100%;
+        background: #ffffff;
+        border: 2px solid rgba(30, 140, 134, 0.2);
+        border-top: 4px solid #2ba8a2;
+        border-radius: 20px;
+        padding: 28px 24px;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(43, 168, 162, 0.14);
+      }
+      img {
+        width: 64px;
+        height: 64px;
+        border-radius: 14px;
+        margin-bottom: 16px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 20px;
+      }
+      p {
+        margin: 0 0 20px;
+        font-size: 14px;
+        color: #587f7d;
+        line-height: 1.5;
+      }
+      button {
+        cursor: pointer;
+        border: none;
+        border-radius: 9999px;
+        background: #ffd23f;
+        color: #123332;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 12px 24px;
+        box-shadow: 0 4px 16px rgba(255, 210, 63, 0.4);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img src="/icons/icon-192.png" alt="Arta" />
+      <h1>Sedang offline</h1>
+      <p>Koneksi internet terputus. Sambungkan kembali untuk menyinkronkan catatan keuanganmu.</p>
+      <button type="button" onclick="window.location.reload()">Coba lagi</button>
+    </main>
+  </body>
+</html>

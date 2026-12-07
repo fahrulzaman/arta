@@ -16,6 +16,7 @@ import {
 import type { TransactionType } from "@/db/schema";
 import type { AuthUser } from "@/lib/types";
 import { useTheme } from "@/components/theme-provider";
+import { ArtaLogo } from "@/components/arta-logo";
 import { QuickEntryModal } from "@/components/quick-entry-modal";
 
 interface QuickEntryOpenDetail {
@@ -30,23 +31,6 @@ const DESKTOP_NAV_ITEMS = [
   { href: "/wallets", label: "Dompet", icon: Wallet },
   { href: "/settings", label: "Pengaturan", icon: Settings },
 ] as const;
-
-function ArtaRetroMark() {
-  return (
-    <span className="relative flex items-center gap-2.5">
-      <span className="relative flex h-8 w-8 items-center justify-center">
-        <span className="absolute h-6 w-5 -rotate-12 rounded-md border border-[#123332]/20 bg-coral" />
-        <span className="absolute h-6 w-5 rotate-12 rounded-md border border-[#123332]/20 bg-gold" />
-        <span className="relative flex h-6 w-6 items-center justify-center rounded-md border-2 border-[#123332] bg-cream font-mono text-xs font-extrabold text-primary-dark">
-          A
-        </span>
-      </span>
-      <span className="-rotate-2 rounded-md border-2 border-foreground/80 bg-cream px-2 py-0.5 text-sm font-extrabold tracking-wide text-primary-dark">
-        ARTA
-      </span>
-    </span>
-  );
-}
 
 export function AppShell({
   user,
@@ -126,7 +110,7 @@ export function AppShell({
       <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-64 md:flex-col md:border-r-2 md:border-dashed md:border-border md:bg-sidebar">
         <div className="flex h-16 items-center justify-between px-4">
           <Link href="/" className="cursor-pointer">
-            <ArtaRetroMark />
+            <ArtaLogo size="sm" />
           </Link>
           <button
             type="button"
@@ -205,7 +189,7 @@ export function AppShell({
       {/* Mobile Top Bar */}
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b-2 border-dashed border-border bg-surface/95 px-4 backdrop-blur-sm md:hidden">
         <Link href="/" className="cursor-pointer">
-          <ArtaRetroMark />
+          <ArtaLogo size="sm" />
         </Link>
         <div className="flex items-center gap-2">
           <button

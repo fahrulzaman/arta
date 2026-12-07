@@ -11,6 +11,7 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/icons") ||
     pathname === "/sw.js" ||
+    pathname === "/offline.html" ||
     pathname === "/manifest.webmanifest" ||
     pathname === "/favicon.ico"
   ) {
