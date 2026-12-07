@@ -111,5 +111,77 @@ describe("parseQuickInput", () => {
     const parsed = parseQuickInput("makan siang", mockWallets, mockCategories);
     expect(parsed.isValid).toBe(false);
     expect(parsed.amount).toBeNull();
+    expect(parsed.date).toBeNull();
+  });
+
+  it("parses 'kemarin kopi 25rb gopay' and strips date token from note", () => {
+    const parsed = parseQuickInput(
+      "kemarin kopi 25rb gopay",
+      mockWallets,
+      mockCategories,
+      "2026-02-15"
+    );
+    expect(parsed.isValid).toBe(true);
+    expect(parsed.date).toBe("2026-02-14");
+    expect(parsed.amount).toBe(25000);
+    expect(parsed.walletId).toBe("w-ewallet");
+    expect(parsed.categoryId).toBe("c-kopi");
+    expect(parsed.note.toLowerCase()).not.toContain("kemarin");
+  });
+
+  it("parses 'kmrn makan 30k tunai' and strips date token from note", () => {
+    const parsed = parseQuickInput(
+      "kmrn makan 30k tunai",
+      mockWallets,
+      mockCategories,
+      "2026-02-15"
+    );
+    expect(parsed.isValid).toBe(true);
+    expect(parsed.date).toBe("2026-02-14");
+    expect(parsed.amount).toBe(30000);
+    expect(parsed.walletId).toBe("w-cash");
+    expect(parsed.categoryId).toBe("c-makan");
+    expect(parsed.note.toLowerCase()).not.toContain("kmrn");
+  });
+
+  it("parses '2 hari lalu bensin 50rb cash' and strips date token from note", () => {
+    const parsed = parseQuickInput(
+      "2 hari lalu bensin 50rb cash",
+      mockWallets,
+      mockCategories,
+      "2026-02-15"
+    );
+    expect(parsed.isValid).toBe(true);
+    expect(parsed.date).toBe("2026-02-13");
+    expect(parsed.amount).toBe(50000);
+    expect(parsed.walletId).toBe("w-cash");
+    expect(parsed.note.toLowerCase()).not.toContain("hari lalu");
+  });
+
+  it("parses 'tgl 5 kos 1.5jt bank' and strips 'tgl 5' from note", () => {
+    const parsed = parseQuickInput(
+      "tgl 5 kos 1.5jt bank",
+      mockWallets,
+      mockCategories,
+      "2026-02-15"
+    );
+    expect(parsed.isValid).toBe(true);
+    expect(parsed.date).toBe("2026-02-05");
+    expect(parsed.amount).toBe(1500000);
+    expect(parsed.walletId).toBe("w-bank");
+    expect(parsed.note.toLowerCase()).not.toContain("tgl 5");
+  });
+
+  it("clamps 'tgl 31 jajan 20rb' in February to 2026-02-28", () => {
+    const parsed = parseQuickInput(
+      "tgl 31 jajan 20rb",
+      mockWallets,
+      mockCategories,
+      "2026-02-15"
+    );
+    expect(parsed.isValid).toBe(true);
+    expect(parsed.date).toBe("2026-02-28");
+    expect(parsed.amount).toBe(20000);
+    expect(parsed.note.toLowerCase()).not.toContain("tgl 31");
   });
 });
