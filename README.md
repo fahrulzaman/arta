@@ -1,15 +1,34 @@
 # Arta — Tracking Keuangan Pribadi
 
-Arta adalah aplikasi pencatat keuangan pribadi berbahasa Indonesia yang cepat, ringan, dan mendukung mode gelap serta instalasi PWA.
+Arta adalah aplikasi pencatat keuangan pribadi (PWA) berbahasa Indonesia yang dirancang untuk mencatat pengeluaran dalam hitungan detik dan langsung melihat ke mana uang pergi — termasuk selisih yang lupa dicatat.
 
 ## Fitur Utama
 
-- **Catat Cepat (Quick Input)**: Tulis transaksi seperti `kopi 25rb gopay`, `+gaji 8jt bca`, atau `tf 500rb bca ke cash` dan sistem otomatis mengenali nominal, tipe, dompet, serta kategori.
-- **Multi-Dompet & Transfer**: Kelola Tunai, Rekening Bank, dan E-Wallet dengan perhitungan saldo real-time.
-- **Rekonsiliasi Saldo**: Cocokkan saldo aktual dompet; selisih kurang otomatis tercatat sebagai kategori *Lupa Dicatat*.
-- **Anggaran Bulanan**: Tetapkan batas anggaran per kategori dan pantau sisa aman harian.
-- **Laporan & Grafik**: Ringkasan arus kas, grafik donat kategori pengeluaran, dan tren harian dengan filter periode fleksibel (termasuk *Sejak Gajian Terakhir*).
-- **PWA & Dark Mode**: Nyaman digunakan di ponsel maupun desktop.
+- **Quick-Entry 3-Tap & Input Cepat Lokal**: Ketik transaksi natural seperti `kopi 25rb e-wallet`, `+gaji 8jt bank`, atau `tf 500rb bank ke tunai` (tanpa API eksternal) atau gunakan form 3-tap dengan tombol nominal cepat dan shortcut keyboard `N`.
+- **Multi-Dompet & Rekonsiliasi Saldo**: Kelola `Tunai`, `Rekening Bank`, dan `E-Wallet` dengan saldo real-time. Fitur **Sesuaikan Saldo** otomatis mencatat selisih kurang ke kategori sistem *Penyesuaian / Lupa Dicatat*.
+- **Dashboard Ringkasan & Periode Fleksibel**: Pantau total saldo, pemasukan, pengeluaran, arus kas bersih, tren pengeluaran harian, breakdown per kategori, top 5 pengeluaran, dan peringatan budget kritis dengan filter periode *Bulan ini*, *Sejak pemasukan terakhir*, *30 hari*, *7 hari*, *Bulan lalu*, dan *Custom*.
+- **Budget Bulanan per Kategori**: Atur batas anggaran per kategori dengan progress bar status warna, perhitungan sisa aman harian, dan fitur *Salin dari bulan lalu*.
+- **Riwayat Transaksi & Ekspor Data**: Pencarian, filter lengkap, pengelompokan harian, serta ekspor **CSV** dan backup **JSON**.
+- **Multi-User & PWA**: Autentikasi Email + Kata Sandi dengan isolasi data per akun, dukungan instalasi PWA di HP/desktop, serta mode Terang & Gelap.
+
+## Daftar Halaman
+
+| Path | Halaman |
+| :--- | :--- |
+| `/` | Ringkasan / Dashboard |
+| `/transactions` | Riwayat transaksi & ekspor CSV |
+| `/budgets` | Budget bulanan per kategori |
+| `/wallets` | Dompet, transfer & sesuaikan saldo |
+| `/settings` | Kategori kustom, tema, backup & akun |
+| `/login` | Masuk akun |
+| `/register` | Daftar akun baru |
+
+## Tech Stack
+
+- **Framework**: Next.js 16.5 (App Router), React 19, TypeScript
+- **Styling**: Tailwind CSS v4, Lucide Icons
+- **Database**: Drizzle ORM + `@libsql/client` (SQLite lokal saat dev, Turso saat production)
+- **Validasi & Testing**: Zod v4, Vitest, Bun
 
 ## Menjalankan Secara Lokal
 
@@ -17,17 +36,22 @@ Arta adalah aplikasi pencatat keuangan pribadi berbahasa Indonesia yang cepat, r
    ```bash
    bun install
    ```
-2. Dorong skema database ke SQLite lokal:
+2. Salin konfigurasi environment:
+   ```bash
+   cp .env.example .env.local
+   ```
+3. Dorong skema database ke SQLite lokal (`./local.db`):
    ```bash
    bun run db:push
    ```
-3. Jalankan server pengembangan:
+4. Jalankan server pengembangan:
    ```bash
    bun run dev
    ```
-4. Jalankan pengujian unit dan integrasi:
+5. Jalankan pengujian dan build:
    ```bash
    bun run test
+   bun run build
    ```
 
 ## Deploy ke Vercel + Turso
@@ -38,7 +62,7 @@ Arta adalah aplikasi pencatat keuangan pribadi berbahasa Indonesia yang cepat, r
    - Ambil URL database: `turso db show arta-db --url`
    - Buat token autentikasi: `turso db tokens create arta-db`
 2. **Dorong Skema ke Turso**:
-   - Atur `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` di `.env` atau shell, lalu jalankan:
+   - Atur `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN`, lalu jalankan:
      ```bash
      bun run db:push
      ```
