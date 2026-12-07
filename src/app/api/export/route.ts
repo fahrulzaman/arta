@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { connection, NextResponse } from "next/server";
 import { db } from "@/db";
-import { budgets, categories, wallets } from "@/db/schema";
+import { budgets, categories, recurringBills, wallets } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { resolveDateRange } from "@/lib/date-range";
 import { getLastIncomeDate, getTransactionsForUser } from "@/lib/queries";
@@ -79,11 +79,16 @@ export async function GET(request: Request) {
     });
 
     if (format === "json") {
-      const [userWallets, userCategories, userBudgets] = await Promise.all([
-        db.select().from(wallets).where(eq(wallets.userId, user.id)),
-        db.select().from(categories).where(eq(categories.userId, user.id)),
-        db.select().from(budgets).where(eq(budgets.userId, user.id)),
-      ]);
+      const [userWallets, userCategories, userBudgets, userRecurringBills] =
+        await Promise.all([
+          db.select().from(wallets).where(eq(wallets.userId, user.id)),
+          db.select().from(categories).where(eq(categories.userId, user.id)),
+          db.select().from(budgets).where(eq(budgets.userId, user.id)),
+          db
+            .select()
+            .from(recurringBills)
+            .where(eq(recurringBills.userId, user.id)),
+        ]);
 
       const payload = {
         exportedAt: new Date().toISOString(),
@@ -92,6 +97,7 @@ export async function GET(request: Request) {
         categories: userCategories,
         transactions: txList,
         budgets: userBudgets,
+        recurringBills: userRecurringBills,
       };
 
       return new NextResponse(JSON.stringify(payload, null, 2), {
