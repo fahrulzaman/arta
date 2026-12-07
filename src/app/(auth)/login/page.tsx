@@ -125,7 +125,7 @@ export default function MasukPage() {
         <p className="text-center text-sm text-muted">
           Belum punya akun?{" "}
           <Link
-            href="/daftar"
+            href="/register"
             className="font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
           >
             Daftar sekarang

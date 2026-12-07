@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Loader2, Sparkles, X } from "lucide-react";
 import type { Category, TransactionType, Wallet } from "@/db/schema";
 import { formatRupiah, getTodayDateString } from "@/lib/format";
@@ -88,7 +88,13 @@ function QuickEntryModalContent({
   const [toWalletId, setToWalletId] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [note, setNote] = useState("");
-  const [date, setDate] = useState(() => getTodayDateString());
+  const [date, setDate] = useState("");
+
+  useEffect(() => {
+    startTransition(() => {
+      setDate(getTodayDateString());
+    });
+  }, []);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -120,7 +126,7 @@ function QuickEntryModalContent({
   }, []);
 
   useEffect(() => {
-    void fetchOptions();
+    void Promise.resolve().then(() => fetchOptions());
     const handleRefresh = () => {
       void fetchOptions();
     };
@@ -250,6 +256,9 @@ function QuickEntryModalContent({
         setError("Dompet asal dan tujuan tidak boleh sama.");
         return;
       }
+    } else if (!categoryId) {
+      setError("Pilih kategori terlebih dahulu.");
+      return;
     }
 
     await submitTransaction({
@@ -259,7 +268,7 @@ function QuickEntryModalContent({
       toWalletId: type === "transfer" ? toWalletId : null,
       categoryId: type === "transfer" ? null : categoryId || null,
       note: note.trim(),
-      date,
+      date: date || getTodayDateString(),
     });
   };
 

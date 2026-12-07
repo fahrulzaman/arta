@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { categories } from "@/db/schema";
@@ -16,6 +16,7 @@ const createCategorySchema = z.object({
 });
 
 export async function GET(request: Request) {
+  await connection();
   try {
     const user = await getCurrentUser();
     if (!user) {

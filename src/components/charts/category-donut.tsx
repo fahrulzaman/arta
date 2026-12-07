@@ -68,7 +68,27 @@ export function CategoryDonut({
     );
   }
 
-  let cumulativeOffset = 0;
+  const segments = items.reduce<
+    Array<{
+      item: CategoryDonutItem;
+      dashLength: number;
+      dashOffset: number;
+    }>
+  >((acc, item) => {
+    const fraction = item.total / totalExpense;
+    const dashLength = Math.max(fraction * circumference, 2);
+    const prevOffset =
+      acc.length > 0
+        ? -acc[acc.length - 1].dashOffset +
+          (acc[acc.length - 1].item.total / totalExpense) * circumference
+        : 0;
+    acc.push({
+      item,
+      dashLength,
+      dashOffset: -prevOffset,
+    });
+    return acc;
+  }, []);
 
   return (
     <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -89,12 +109,7 @@ export function CategoryDonut({
             className="stroke-surface-muted"
             strokeWidth={strokeWidth}
           />
-          {items.map((item) => {
-            const fraction = item.total / totalExpense;
-            const dashLength = Math.max(fraction * circumference, 2);
-            const dashOffset = -cumulativeOffset;
-            cumulativeOffset += fraction * circumference;
-
+          {segments.map(({ item, dashLength, dashOffset }) => {
             const isActive = activeId === item.categoryId;
             const isDimmed = activeId !== null && !isActive;
 

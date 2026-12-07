@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { wallets } from "@/db/schema";
@@ -17,6 +17,7 @@ const createWalletSchema = z.object({
 });
 
 export async function GET(request: Request) {
+  await connection();
   try {
     const user = await getCurrentUser();
     if (!user) {
@@ -27,7 +28,9 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const includeArchived = searchParams.get("includeArchived") === "1";
+    const includeArchivedParam = searchParams.get("includeArchived");
+    const includeArchived =
+      includeArchivedParam === "1" || includeArchivedParam === "true";
 
     const list = await getWalletsWithBalances(user.id, includeArchived);
     const totalBalance = list
@@ -78,7 +81,7 @@ export async function POST(request: Request) {
     await db.insert(wallets).values(wallet);
 
     return NextResponse.json(
-      { wallet: { ...wallet, balance: wallet.initialBalance } },
+      { wallet: { ...wallet, currentBalance: wallet.initialBalance } },
       { status: 201 }
     );
   } catch (error) {

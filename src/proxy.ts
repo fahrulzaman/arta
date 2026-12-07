@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const SESSION_COOKIE_NAME = "arta_session";
-const PUBLIC_AUTH_PATHS = new Set(["/masuk", "/daftar"]);
+const PUBLIC_AUTH_PATHS = new Set(["/login", "/register"]);
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -21,7 +21,7 @@ export function proxy(request: NextRequest) {
   const isAuthPage = PUBLIC_AUTH_PATHS.has(pathname);
 
   if (!hasSession && !isAuthPage) {
-    const loginUrl = new URL("/masuk", request.url);
+    const loginUrl = new URL("/login", request.url);
     return NextResponse.redirect(loginUrl);
   }
 

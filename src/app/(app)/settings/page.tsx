@@ -91,7 +91,7 @@ export default function PengaturanPage() {
   }, []);
 
   useEffect(() => {
-    void fetchData();
+    void Promise.resolve().then(() => fetchData());
   }, [fetchData]);
 
   useEffect(() => {
@@ -180,7 +180,7 @@ export default function PengaturanPage() {
     setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/masuk");
+      router.push("/login");
     } finally {
       setLoggingOut(false);
     }

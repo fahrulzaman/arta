@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { categories, transactions, wallets } from "@/db/schema";
@@ -21,6 +21,7 @@ const createTransactionSchema = z.object({
 });
 
 export async function GET(request: Request) {
+  await connection();
   try {
     const user = await getCurrentUser();
     if (!user) {
@@ -149,7 +150,7 @@ export async function POST(request: Request) {
 
     if (data.type !== "transfer" && data.categoryId) {
       const [cat] = await db
-        .select({ id: categories.id })
+        .select({ id: categories.id, type: categories.type })
         .from(categories)
         .where(and(eq(categories.id, data.categoryId), eq(categories.userId, user.id)))
         .limit(1);
@@ -158,6 +159,13 @@ export async function POST(request: Request) {
         return NextResponse.json(
           { error: "Kategori tidak ditemukan" },
           { status: 404 }
+        );
+      }
+
+      if (cat.type !== data.type) {
+        return NextResponse.json(
+          { error: "Tipe kategori tidak sesuai dengan tipe transaksi" },
+          { status: 400 }
         );
       }
     }

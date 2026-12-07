@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { startTransition, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -39,14 +39,19 @@ const PERIOD_OPTIONS: Array<{ value: PeriodPreset; label: string }> = [
 export default function DashboardPage() {
   const router = useRouter();
   const [preset, setPreset] = useState<PeriodPreset>("this_month");
-  const [customFrom, setCustomFrom] = useState(() => {
-    const today = getTodayDateString();
-    return `${today.slice(0, 7)}-01`;
-  });
-  const [customTo, setCustomTo] = useState(() => getTodayDateString());
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
   const [data, setData] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    startTransition(() => {
+      const today = getTodayDateString();
+      setCustomFrom(`${today.slice(0, 7)}-01`);
+      setCustomTo(today);
+    });
+  }, []);
 
   const fetchDashboard = useCallback(async () => {
     try {
@@ -71,7 +76,7 @@ export default function DashboardPage() {
   }, [preset, customFrom, customTo]);
 
   useEffect(() => {
-    void fetchDashboard();
+    void Promise.resolve().then(() => fetchDashboard());
     const handleRefresh = () => {
       void fetchDashboard();
     };
@@ -86,7 +91,7 @@ export default function DashboardPage() {
       from: data.range.from,
       to: data.range.to,
     });
-    router.push(`/transaksi?${params.toString()}`);
+    router.push(`/transactions?${params.toString()}`);
   };
 
   if (loading && !data) {
@@ -268,7 +273,7 @@ export default function DashboardPage() {
           {/* Banner Khusus "Uang Lupa Dicatat" */}
           {data.lupaDicatatTotal > 0 ? (
             <Link
-              href="/transaksi"
+              href="/transactions"
               className="flex items-center justify-between gap-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 transition-colors hover:bg-amber-500/15"
             >
               <div className="flex items-start gap-3">
@@ -375,7 +380,7 @@ export default function DashboardPage() {
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-base font-bold">Top 5 Pengeluaran Terbesar</h2>
                 <Link
-                  href="/transaksi"
+                  href="/transactions"
                   className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
                 >
                   Lihat semua
@@ -428,7 +433,7 @@ export default function DashboardPage() {
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-base font-bold">Peringatan Budget Kritis</h2>
                 <Link
-                  href="/budget"
+                  href="/budgets"
                   className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
                 >
                   Kelola budget
@@ -443,7 +448,7 @@ export default function DashboardPage() {
                   {data.criticalBudgets.map((b) => (
                     <Link
                       key={b.id}
-                      href="/budget"
+                      href="/budgets"
                       className="block rounded-xl border border-border/70 bg-background/60 p-3.5 transition-colors hover:bg-surface-muted"
                     >
                       <div className="flex items-center justify-between text-sm">
@@ -482,7 +487,7 @@ export default function DashboardPage() {
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-bold">Transaksi Terbaru</h2>
               <Link
-                href="/transaksi"
+                href="/transactions"
                 className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
               >
                 Semua transaksi

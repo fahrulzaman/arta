@@ -1,9 +1,10 @@
 import { eq } from "drizzle-orm";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { db } from "@/db";
 import { budgets, categories, wallets } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
-import { getTransactionsForUser } from "@/lib/queries";
+import { resolveDateRange } from "@/lib/date-range";
+import { getLastIncomeDate, getTransactionsForUser } from "@/lib/queries";
 
 function escapeCsvCell(value: string | number | boolean | null | undefined): string {
   const str = value == null ? "" : String(value);
@@ -27,6 +28,7 @@ function formatTransactionTypeID(type: string): string {
 }
 
 export async function GET(request: Request) {
+  await connection();
   try {
     const user = await getCurrentUser();
     if (!user) {
@@ -38,8 +40,10 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const format = searchParams.get("format") === "json" ? "json" : "csv";
-    const from = searchParams.get("from") || undefined;
-    const to = searchParams.get("to") || undefined;
+    const q = searchParams.get("q") || undefined;
+    const preset = searchParams.get("preset") || undefined;
+    const fromParam = searchParams.get("from") || undefined;
+    const toParam = searchParams.get("to") || undefined;
     const type = (searchParams.get("type") || undefined) as
       | "expense"
       | "income"
@@ -48,7 +52,24 @@ export async function GET(request: Request) {
     const walletId = searchParams.get("walletId") || undefined;
     const categoryId = searchParams.get("categoryId") || undefined;
 
+    let from = fromParam;
+    let to = toParam;
+
+    if (preset || (fromParam && toParam)) {
+      const lastIncomeDate =
+        preset === "since_last_income" ? await getLastIncomeDate(user.id) : null;
+      const range = resolveDateRange({
+        preset: preset ?? (fromParam && toParam ? "custom" : "this_month"),
+        from: fromParam,
+        to: toParam,
+        lastIncomeDate,
+      });
+      from = range.from;
+      to = range.to;
+    }
+
     const txList = await getTransactionsForUser(user.id, {
+      search: q,
       from,
       to,
       type,

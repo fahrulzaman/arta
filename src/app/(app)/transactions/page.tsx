@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, startTransition, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowLeftRight,
@@ -48,18 +48,35 @@ const TYPE_OPTIONS: Array<{ value: "" | TransactionType; label: string }> = [
   { value: "transfer", label: "Transfer" },
 ];
 
-function getDateLabel(dateStr: string): string {
-  const today = getTodayDateString();
-  const yesterdayDate = new Date();
-  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-  const yesterday = getTodayDateString(yesterdayDate);
-  if (dateStr === today) return "Hari ini";
-  if (dateStr === yesterday) return "Kemarin";
+function getDateLabel(
+  dateStr: string,
+  bounds: { today: string; yesterday: string } | null
+): string {
+  if (bounds) {
+    if (dateStr === bounds.today) return "Hari ini";
+    if (dateStr === bounds.yesterday) return "Kemarin";
+  }
   return formatDateID(dateStr);
 }
 
 function TransaksiContent() {
   const searchParams = useSearchParams();
+  const [dateBounds, setDateBounds] = useState<{
+    today: string;
+    yesterday: string;
+  } | null>(null);
+
+  useEffect(() => {
+    startTransition(() => {
+      const today = getTodayDateString();
+      const yesterdayDate = new Date();
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+      setDateBounds({
+        today,
+        yesterday: getTodayDateString(yesterdayDate),
+      });
+    });
+  }, []);
 
   const [q, setQ] = useState("");
   const [type, setType] = useState<"" | TransactionType>("");
@@ -148,7 +165,7 @@ function TransaksiContent() {
   }, [buildQueryString]);
 
   useEffect(() => {
-    void fetchData();
+    void Promise.resolve().then(() => fetchData());
   }, [fetchData]);
 
   useEffect(() => {
@@ -401,7 +418,7 @@ function TransaksiContent() {
             >
               <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5">
                 <span className="text-xs font-semibold text-[var(--foreground)]">
-                  {getDateLabel(group.date)}
+                  {getDateLabel(group.date, dateBounds)}
                 </span>
                 <span
                   className={`text-xs font-semibold ${

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { budgets, categories } from "@/db/schema";
@@ -18,6 +18,7 @@ const upsertBudgetSchema = z.object({
 });
 
 export async function GET(request: Request) {
+  await connection();
   try {
     const user = await getCurrentUser();
     if (!user) {
@@ -37,8 +38,8 @@ export async function GET(request: Request) {
       );
     }
 
-    const list = await getMonthlyBudgets(user.id, month);
-    return NextResponse.json({ budgets: list, month });
+    const result = await getMonthlyBudgets(user.id, month);
+    return NextResponse.json(result);
   } catch (error) {
     console.error("GET /api/budgets error:", error);
     return NextResponse.json(
@@ -70,7 +71,11 @@ export async function POST(request: Request) {
     const { categoryId, month, limitAmount } = parsed.data;
 
     const [cat] = await db
-      .select({ id: categories.id })
+      .select({
+        id: categories.id,
+        type: categories.type,
+        isSystem: categories.isSystem,
+      })
       .from(categories)
       .where(and(eq(categories.id, categoryId), eq(categories.userId, user.id)))
       .limit(1);
@@ -79,6 +84,13 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Kategori tidak ditemukan" },
         { status: 404 }
+      );
+    }
+
+    if (cat.type !== "expense" || cat.isSystem) {
+      return NextResponse.json(
+        { error: "Anggaran hanya dapat dibuat untuk kategori pengeluaran non-sistem" },
+        { status: 400 }
       );
     }
 

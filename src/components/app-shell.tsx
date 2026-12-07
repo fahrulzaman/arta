@@ -25,10 +25,10 @@ interface QuickEntryOpenDetail {
 
 const DESKTOP_NAV_ITEMS = [
   { href: "/", label: "Ringkasan", icon: LayoutDashboard },
-  { href: "/transaksi", label: "Transaksi", icon: ArrowLeftRight },
-  { href: "/budget", label: "Budget", icon: PieChart },
-  { href: "/dompet", label: "Dompet", icon: Wallet },
-  { href: "/pengaturan", label: "Pengaturan", icon: Settings },
+  { href: "/transactions", label: "Transaksi", icon: ArrowLeftRight },
+  { href: "/budgets", label: "Budget", icon: PieChart },
+  { href: "/wallets", label: "Dompet", icon: Wallet },
+  { href: "/settings", label: "Pengaturan", icon: Settings },
 ] as const;
 
 export function AppShell({
@@ -123,11 +123,8 @@ export function AppShell({
             }
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface-muted/60 text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
           >
-            {resolvedTheme === "dark" ? (
-              <Sun className="h-4 w-4" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
+            <Sun className="hidden h-4 w-4 dark:block" />
+            <Moon className="block h-4 w-4 dark:hidden" />
           </button>
         </div>
 
@@ -170,7 +167,7 @@ export function AppShell({
 
         <div className="border-t border-border p-4">
           <Link
-            href="/pengaturan"
+            href="/settings"
             className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-surface-muted"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-xs font-bold text-emerald-600 dark:text-emerald-400">
@@ -204,17 +201,14 @@ export function AppShell({
             }
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface-muted/60 text-muted transition-colors hover:text-foreground"
           >
-            {resolvedTheme === "dark" ? (
-              <Sun className="h-4 w-4" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
+            <Sun className="hidden h-4 w-4 dark:block" />
+            <Moon className="block h-4 w-4 dark:hidden" />
           </button>
           <Link
-            href="/pengaturan"
+            href="/settings"
             aria-label="Pengaturan"
             className={`flex h-9 w-9 items-center justify-center rounded-xl border border-border transition-colors ${
-              isActive("/pengaturan")
+              isActive("/settings")
                 ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                 : "bg-surface-muted/60 text-muted hover:text-foreground"
             }`}
@@ -244,10 +238,10 @@ export function AppShell({
             active={isActive("/")}
           />
           <MobileNavItem
-            href="/transaksi"
+            href="/transactions"
             label="Transaksi"
             icon={ArrowLeftRight}
-            active={isActive("/transaksi")}
+            active={isActive("/transactions")}
           />
 
           <div className="flex items-center justify-center">
@@ -262,16 +256,16 @@ export function AppShell({
           </div>
 
           <MobileNavItem
-            href="/budget"
+            href="/budgets"
             label="Budget"
             icon={PieChart}
-            active={isActive("/budget")}
+            active={isActive("/budgets")}
           />
           <MobileNavItem
-            href="/dompet"
+            href="/wallets"
             label="Dompet"
             icon={Wallet}
-            active={isActive("/dompet")}
+            active={isActive("/wallets")}
           />
         </div>
       </nav>

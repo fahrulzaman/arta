@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { and, eq, gt } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db, type Database } from "@/db";
@@ -68,7 +68,6 @@ export async function getCurrentUser(
   if (!token) return null;
 
   const tokenHash = hashSessionToken(token);
-  const now = Date.now();
 
   const rows = await database
     .select({
@@ -76,19 +75,30 @@ export async function getCurrentUser(
       name: users.name,
       email: users.email,
       createdAt: users.createdAt,
+      expiresAt: sessions.expiresAt,
     })
     .from(sessions)
     .innerJoin(users, eq(sessions.userId, users.id))
-    .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, now)))
+    .where(eq(sessions.tokenHash, tokenHash))
     .limit(1);
 
-  return rows[0] ?? null;
+  const row = rows[0];
+  if (!row || row.expiresAt <= Date.now()) {
+    return null;
+  }
+
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    createdAt: row.createdAt,
+  };
 }
 
 export async function requireUser(database: Database = db): Promise<AuthUser> {
   const user = await getCurrentUser(database);
   if (!user) {
-    redirect("/masuk");
+    redirect("/login");
   }
   return user;
 }

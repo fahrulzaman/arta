@@ -1,12 +1,14 @@
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { AppShell } from "@/components/app-shell";
 
 async function AuthGuard({ children }: { children: ReactNode }) {
+  await connection();
   const user = await getCurrentUser();
   if (!user) {
-    redirect("/masuk");
+    redirect("/login");
   }
   return <AppShell user={user}>{children}</AppShell>;
 }

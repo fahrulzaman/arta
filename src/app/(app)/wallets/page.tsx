@@ -66,7 +66,7 @@ export default function DompetPage() {
   }, []);
 
   useEffect(() => {
-    void fetchWallets();
+    void Promise.resolve().then(() => fetchWallets());
   }, [fetchWallets]);
 
   useEffect(() => {

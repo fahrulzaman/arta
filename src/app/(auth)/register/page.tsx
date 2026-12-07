@@ -152,7 +152,7 @@ export default function DaftarPage() {
         <p className="text-center text-sm text-muted">
           Sudah punya akun?{" "}
           <Link
-            href="/masuk"
+            href="/login"
             className="font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
           >
             Masuk di sini

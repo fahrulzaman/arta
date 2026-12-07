@@ -243,7 +243,9 @@ export function parseQuickInput(
     amount !== null &&
     amount > 0 &&
     walletId !== null &&
-    (type !== "transfer" || (toWalletId !== null && toWalletId !== walletId));
+    (type === "transfer"
+      ? toWalletId !== null && toWalletId !== walletId
+      : category !== null);
 
   return {
     raw,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { startTransition, useCallback, useEffect, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -29,11 +29,12 @@ interface CategoryOption {
 }
 
 export default function BudgetPage() {
-  const [month, setMonth] = useState(() => getCurrentMonthString());
+  const [month, setMonth] = useState("");
   const [data, setData] = useState<MonthlyBudgetsResult | null>(null);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [copying, setCopying] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -49,6 +50,7 @@ export default function BudgetPage() {
   const [deleting, setDeleting] = useState(false);
 
   const fetchBudgets = useCallback(async () => {
+    if (!month) return;
     setLoading(true);
     setError(null);
     try {
@@ -65,7 +67,9 @@ export default function BudgetPage() {
           categories?: CategoryOption[];
         };
         setCategories(
-          (catJson.categories ?? []).filter((c) => c.type === "expense")
+          (catJson.categories ?? []).filter(
+            (c) => c.type === "expense" && !c.isSystem
+          )
         );
       }
     } catch (err) {
@@ -76,7 +80,13 @@ export default function BudgetPage() {
   }, [month]);
 
   useEffect(() => {
-    void fetchBudgets();
+    startTransition(() => {
+      setMonth(getCurrentMonthString());
+    });
+  }, []);
+
+  useEffect(() => {
+    void Promise.resolve().then(() => fetchBudgets());
   }, [fetchBudgets]);
 
   useEffect(() => {
@@ -90,6 +100,7 @@ export default function BudgetPage() {
   const handleCopyPrevious = async () => {
     setCopying(true);
     setError(null);
+    setNotice(null);
     try {
       const res = await fetch("/api/budgets/copy-previous", {
         method: "POST",
@@ -97,7 +108,13 @@ export default function BudgetPage() {
         body: JSON.stringify({ month }),
       });
       if (!res.ok) throw new Error("Gagal menyalin budget bulan lalu");
-      window.dispatchEvent(new CustomEvent("arta:data-changed"));
+      const json = (await res.json()) as { copiedCount?: number };
+      if (!json.copiedCount) {
+        setNotice("Tidak ada budget baru dari bulan lalu untuk disalin.");
+      } else {
+        setNotice(`Berhasil menyalin ${json.copiedCount} budget dari bulan lalu.`);
+        window.dispatchEvent(new CustomEvent("arta:data-changed"));
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menyalin");
     } finally {
@@ -176,7 +193,7 @@ export default function BudgetPage() {
   const totalSpent = data?.totalSpent ?? 0;
   const overallPct =
     totalLimit > 0 ? Math.min(100, Math.round((totalSpent / totalLimit) * 100)) : 0;
-  const remainingDays = data?.remainingDaysInMonth ?? 1;
+  const remainingDays = data?.remainingDaysInMonth ?? 0;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
@@ -216,18 +233,20 @@ export default function BudgetPage() {
       <div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
         <button
           type="button"
-          onClick={() => setMonth((m) => shiftMonth(m, -1))}
+          disabled={!month}
+          onClick={() => month && setMonth((m) => shiftMonth(m, -1))}
           aria-label="Bulan sebelumnya"
           className="rounded-xl p-2 text-[var(--foreground)] transition hover:bg-[var(--surface-muted)]"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
         <span className="text-base font-semibold text-[var(--foreground)]">
-          {formatMonthID(month)}
+          {month ? formatMonthID(month) : "Memuat..."}
         </span>
         <button
           type="button"
-          onClick={() => setMonth((m) => shiftMonth(m, 1))}
+          disabled={!month}
+          onClick={() => month && setMonth((m) => shiftMonth(m, 1))}
           aria-label="Bulan berikutnya"
           className="rounded-xl p-2 text-[var(--foreground)] transition hover:bg-[var(--surface-muted)]"
         >
@@ -250,7 +269,9 @@ export default function BudgetPage() {
             </p>
           </div>
           <span className="rounded-full bg-[var(--surface-muted)] px-3 py-1 text-xs font-medium text-[var(--foreground)]">
-            Sisa {remainingDays} hari di bulan ini
+            {remainingDays > 0
+              ? `Sisa ${remainingDays} hari di bulan ini`
+              : "Bulan telah berakhir"}
           </span>
         </div>
 
@@ -267,6 +288,12 @@ export default function BudgetPage() {
           />
         </div>
       </div>
+
+      {notice && (
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-300">
+          {notice}
+        </div>
+      )}
 
       {error && (
         <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-400">
@@ -287,7 +314,7 @@ export default function BudgetPage() {
       ) : !data || data.items.length === 0 ? (
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
           <p className="text-sm font-medium text-[var(--foreground)]">
-            Belum ada budget untuk {formatMonthID(month)}
+            Belum ada budget untuk {month ? formatMonthID(month) : "bulan ini"}
           </p>
           <p className="mt-1 text-xs text-[var(--muted)]">
             Tambahkan budget kategori atau salin dari bulan lalu.
@@ -305,8 +332,8 @@ export default function BudgetPage() {
                 ? "bg-amber-500"
                 : "bg-emerald-500";
             const safeDaily =
-              item.remainingAmount > 0
-                ? Math.floor(item.remainingAmount / Math.max(1, remainingDays))
+              remainingDays > 0 && item.remainingAmount > 0
+                ? Math.floor(item.remainingAmount / remainingDays)
                 : 0;
 
             return (
@@ -374,9 +401,13 @@ export default function BudgetPage() {
                     </span>
                   )}
 
-                  <span className="text-[var(--muted)]">
-                    Sisa aman {formatRupiah(safeDaily)}/hari
-                  </span>
+                  {remainingDays > 0 ? (
+                    <span className="text-[var(--muted)]">
+                      Sisa aman {formatRupiah(safeDaily)}/hari
+                    </span>
+                  ) : (
+                    <span className="text-[var(--muted)]">Bulan selesai</span>
+                  )}
                 </div>
               </div>
             );

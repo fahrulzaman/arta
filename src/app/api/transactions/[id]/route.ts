@@ -111,12 +111,18 @@ export async function PATCH(
 
     if (nextType !== "transfer" && nextCategoryId) {
       const [cat] = await db
-        .select({ id: categories.id })
+        .select({ id: categories.id, type: categories.type })
         .from(categories)
         .where(and(eq(categories.id, nextCategoryId), eq(categories.userId, user.id)))
         .limit(1);
       if (!cat) {
         return NextResponse.json({ error: "Kategori tidak ditemukan" }, { status: 404 });
+      }
+      if (cat.type !== nextType) {
+        return NextResponse.json(
+          { error: "Tipe kategori tidak sesuai dengan tipe transaksi" },
+          { status: 400 }
+        );
       }
     }
 
