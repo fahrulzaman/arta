@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { getIconComponent } from "@/components/icon-map";
+import { PlanNavTabs } from "@/components/plan-nav-tabs";
 import {
   formatMonthID,
   formatRupiah,
@@ -197,6 +198,8 @@ export default function BudgetPage() {
 
   return (
     <div className="space-y-6">
+      <PlanNavTabs active="budgets" />
+
       <div className="flip-divider flex flex-wrap items-end justify-between gap-4 pb-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
