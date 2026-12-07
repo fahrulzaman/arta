@@ -196,14 +196,14 @@ export default function DompetPage() {
   }, [reconcilingWallet, actualBalance]);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flip-divider flex flex-wrap items-end justify-between gap-4 pb-4">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--foreground)]">
-            Dompet &amp; Rekening
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Dompet &amp; rekening
           </h1>
-          <p className="text-sm text-[var(--muted)]">
-            Pantau saldo setiap dompet dan lakukan penyesuaian kapan saja.
+          <p className="mt-1 text-sm text-muted">
+            Saldo setiap dompet dan penyesuaian berkala
           </p>
         </div>
 
@@ -217,38 +217,36 @@ export default function DompetPage() {
                 })
               )
             }
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-medium text-[var(--foreground)] transition hover:bg-[var(--surface-muted)]"
+            className="flip-btn-secondary inline-flex h-10 cursor-pointer items-center gap-2 px-4 text-sm"
           >
-            <ArrowLeftRight className="h-4 w-4" />
-            Transfer Antar Dompet
+            <ArrowLeftRight className="h-4 w-4 stroke-[1.75] text-primary" />
+            Transfer antar dompet
           </button>
 
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
+            className="flip-btn-gold inline-flex h-10 cursor-pointer items-center gap-2 px-5 text-sm"
           >
-            <Plus className="h-4 w-4" />
-            Tambah Dompet
+            <Plus className="h-4 w-4 stroke-[2]" />
+            Tambah dompet
           </button>
         </div>
       </div>
 
       {/* Total Saldo Banner */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-        <p className="text-xs font-medium uppercase tracking-wider text-[var(--muted)]">
-          Total Saldo Aktif
-        </p>
-        <p className="mt-2 text-3xl font-bold text-[var(--foreground)]">
+      <div className="flip-card border-l-4 border-l-gold bg-cream/70 p-6 dark:bg-surface">
+        <p className="text-xs font-medium text-muted">Total saldo aktif</p>
+        <p className="mt-2 font-mono text-3xl font-bold tabular-nums tracking-tight text-foreground">
           {formatRupiah(totalBalance)}
         </p>
-        <p className="mt-1 text-xs text-[var(--muted)]">
+        <p className="mt-2 text-xs text-muted">
           Dari {activeWallets.length} dompet aktif
         </p>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-400">
+        <div className="rounded-xl border border-negative/25 bg-negative/8 px-4 py-3 text-sm text-negative">
           {error}
         </div>
       )}
@@ -259,17 +257,17 @@ export default function DompetPage() {
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-36 animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
+              className="h-36 rounded-xl border border-border bg-surface-muted/70"
             />
           ))}
         </div>
       ) : activeWallets.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
-          <p className="text-sm font-medium text-[var(--foreground)]">
+        <div className="rounded-xl border border-border bg-surface p-10 text-center">
+          <p className="text-sm font-medium text-foreground">
             Belum ada dompet aktif
           </p>
-          <p className="mt-1 text-xs text-[var(--muted)]">
-            Tambahkan dompet pertamamu untuk mulai mencatat transaksi.
+          <p className="mt-1 text-xs text-muted">
+            Tambahkan dompet pertama untuk mulai mencatat transaksi
           </p>
         </div>
       ) : (
@@ -279,24 +277,25 @@ export default function DompetPage() {
             return (
               <div
                 key={wallet.id}
-                className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
+                className="flip-card flex flex-col justify-between border-l-4 p-5"
+                style={{ borderLeftColor: wallet.color || "#2ba8a2" }}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div
-                      className="flex h-11 w-11 items-center justify-center rounded-xl"
-                      style={{
-                        backgroundColor: `${wallet.color}20`,
-                        color: wallet.color,
-                      }}
-                    >
-                      <Icon className="h-5 w-5" />
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted">
+                      <Icon className="h-4 w-4 stroke-[1.5]" />
                     </div>
                     <div>
-                      <h3 className="text-base font-semibold text-[var(--foreground)]">
-                        {wallet.name}
-                      </h3>
-                      <span className="inline-block rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--muted)]">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: wallet.color }}
+                        />
+                        <h3 className="text-sm font-medium text-foreground">
+                          {wallet.name}
+                        </h3>
+                      </div>
+                      <span className="text-xs text-muted">
                         {WALLET_TYPE_LABELS[wallet.type]}
                       </span>
                     </div>
@@ -307,25 +306,25 @@ export default function DompetPage() {
                       type="button"
                       onClick={() => openEditModal(wallet)}
                       aria-label="Edit dompet"
-                      className="rounded-lg p-1.5 text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
                     >
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="h-4 w-4 stroke-[1.5]" />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleToggleArchive(wallet)}
                       aria-label="Arsipkan dompet"
-                      className="rounded-lg p-1.5 text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
                     >
-                      <Archive className="h-4 w-4" />
+                      <Archive className="h-4 w-4 stroke-[1.5]" />
                     </button>
                   </div>
                 </div>
 
                 <div className="mt-5 flex items-end justify-between gap-3">
                   <div>
-                    <p className="text-xs text-[var(--muted)]">Saldo Saat Ini</p>
-                    <p className="text-xl font-bold text-[var(--foreground)]">
+                    <p className="text-xs text-muted">Saldo saat ini</p>
+                    <p className="mt-1 font-mono text-xl font-medium tabular-nums text-foreground">
                       {formatRupiah(wallet.currentBalance)}
                     </p>
                   </div>

@@ -3,36 +3,22 @@
 import { startTransition, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  AlertTriangle,
-  ArrowDownRight,
-  ArrowRight,
-  ArrowUpRight,
-  Calendar,
-  Info,
-  Plus,
-  TrendingDown,
-  TrendingUp,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import type { DashboardSummary, PeriodPreset } from "@/lib/types";
 import {
-  formatCompactRupiah,
   formatDateID,
   formatRupiah,
   formatShortDateID,
   getTodayDateString,
 } from "@/lib/format";
-import { getIconComponent } from "@/components/icon-map";
-import { CategoryDonut } from "@/components/charts/category-donut";
 import { DailyTrendBars } from "@/components/charts/daily-trend-bars";
 
 const PERIOD_OPTIONS: Array<{ value: PeriodPreset; label: string }> = [
-  { value: "this_month", label: "Bulan Ini" },
-  { value: "since_last_income", label: "Sejak Pemasukan Terakhir" },
-  { value: "last_30_days", label: "30 Hari" },
-  { value: "last_7_days", label: "7 Hari" },
-  { value: "last_month", label: "Bulan Lalu" },
+  { value: "this_month", label: "Bulan ini" },
+  { value: "since_last_income", label: "Sejak pemasukan terakhir" },
+  { value: "last_30_days", label: "30 hari" },
+  { value: "last_7_days", label: "7 hari" },
+  { value: "last_month", label: "Bulan lalu" },
   { value: "custom", label: "Custom" },
 ];
 
@@ -62,14 +48,14 @@ export default function DashboardPage() {
       }
       const res = await fetch(`/api/dashboard?${params.toString()}`);
       if (!res.ok) {
-        setError("Gagal memuat ringkasan keuangan.");
+        setError("Gagal memuat ringkasan keuangan");
         return;
       }
       const json = (await res.json()) as DashboardSummary;
       setData(json);
       setError(null);
     } catch {
-      setError("Terjadi kesalahan jaringan saat memuat data.");
+      setError("Terjadi kesalahan jaringan saat memuat data");
     } finally {
       setLoading(false);
     }
@@ -96,16 +82,16 @@ export default function DashboardPage() {
 
   if (loading && !data) {
     return (
-      <div className="space-y-5">
-        <div className="h-44 animate-pulse rounded-2xl bg-surface-muted" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-28 animate-pulse rounded-2xl bg-surface-muted" />
+      <div className="space-y-6">
+        <div className="h-16 rounded-2xl bg-surface-muted/70" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-28 rounded-2xl bg-surface-muted/70" />
           ))}
         </div>
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <div className="h-72 animate-pulse rounded-2xl bg-surface-muted" />
-          <div className="h-72 animate-pulse rounded-2xl bg-surface-muted" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="h-80 rounded-2xl bg-surface-muted/70 lg:col-span-8" />
+          <div className="h-80 rounded-2xl bg-surface-muted/70 lg:col-span-4" />
         </div>
       </div>
     );
@@ -113,23 +99,17 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header + Hero Total Saldo */}
-      <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      {/* Page Header & Period Filter */}
+      <header className="space-y-4">
+        <div className="flip-divider flex flex-wrap items-end justify-between gap-4 pb-4">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-muted">
-              Total Saldo Aktif
-            </p>
-            <h1 className="mt-1 font-mono text-3xl font-bold tracking-tight sm:text-4xl">
-              {data ? formatRupiah(data.totalBalance) : "Rp 0"}
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+              Ringkasan
             </h1>
             {data ? (
-              <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted">
-                <Calendar className="h-3.5 w-3.5" />
-                <span>
-                  Periode: {data.range.label} ({formatShortDateID(data.range.from)} –{" "}
-                  {formatShortDateID(data.range.to)})
-                </span>
+              <p className="mt-1 font-mono text-xs tabular-nums text-muted">
+                {data.range.label} · {formatShortDateID(data.range.from)} –{" "}
+                {formatShortDateID(data.range.to)}
               </p>
             ) : null}
           </div>
@@ -139,287 +119,295 @@ export default function DashboardPage() {
             onClick={() =>
               window.dispatchEvent(new CustomEvent("arta:open-quick-entry"))
             }
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-600"
+            className="flip-btn-gold inline-flex h-10 cursor-pointer items-center gap-2 px-4 text-sm"
           >
-            <Plus className="h-4 w-4" />
-            Catat Cepat
+            <Plus className="h-4 w-4 stroke-[2]" />
+            Catat cepat
           </button>
         </div>
 
-        {/* Pemilih Periode Fleksibel */}
-        <div className="mt-5 flex flex-wrap gap-1.5">
-          {PERIOD_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setPreset(opt.value)}
-              className={`rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
-                preset === opt.value
-                  ? "bg-emerald-500 text-white"
-                  : "border border-border bg-surface-muted/60 text-muted hover:bg-surface-muted hover:text-foreground"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
+        {/* Pill Period Selector */}
+        <div className="flex flex-wrap items-center gap-2">
+          {PERIOD_OPTIONS.map((opt) => {
+            const active = preset === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setPreset(opt.value)}
+                className={`h-9 cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors ${
+                  active
+                    ? "bg-primary text-white shadow-[var(--shadow-teal)]"
+                    : "border-2 border-border bg-surface text-foreground-secondary hover:border-primary hover:bg-primary-bg"
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
         </div>
 
         {preset === "custom" ? (
-          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-background p-3">
-            <label className="flex items-center gap-2 text-xs text-muted">
+          <div className="flip-card flex flex-wrap items-center gap-3 p-3">
+            <label className="flex items-center gap-2 text-xs font-medium text-muted">
               <span>Dari</span>
               <input
                 type="date"
                 value={customFrom}
                 onChange={(e) => setCustomFrom(e.target.value)}
-                className="rounded-lg border border-border bg-surface px-2.5 py-1 text-xs text-foreground outline-none focus:border-emerald-500"
+                className="flip-input h-9 px-3 font-mono text-xs"
               />
             </label>
-            <label className="flex items-center gap-2 text-xs text-muted">
+            <label className="flex items-center gap-2 text-xs font-medium text-muted">
               <span>Sampai</span>
               <input
                 type="date"
                 value={customTo}
                 onChange={(e) => setCustomTo(e.target.value)}
-                className="rounded-lg border border-border bg-surface px-2.5 py-1 text-xs text-foreground outline-none focus:border-emerald-500"
+                className="flip-input h-9 px-3 font-mono text-xs"
               />
             </label>
           </div>
         ) : null}
-
-        {data?.range.fallbackReason ? (
-          <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-700 dark:text-amber-400">
-            <Info className="h-3.5 w-3.5 shrink-0" />
-            <span>{data.range.fallbackReason}</span>
-          </div>
-        ) : null}
-      </section>
+      </header>
 
       {error ? (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:text-rose-400">
+        <div className="rounded-2xl border-2 border-coral/40 bg-coral/10 px-4 py-3 text-sm font-medium text-coral-dark dark:text-coral-light">
           {error}
         </div>
       ) : null}
 
       {data ? (
         <>
-          {/* KPI Grid */}
-          <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-border bg-surface p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted">Pemasukan</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
-                  <ArrowUpRight className="h-4 w-4" />
-                </span>
-              </div>
-              <p className="mt-2 font-mono text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                {formatRupiah(data.periodIncome)}
+          {/* 4 Stat Cards with Flip7 Left Accent Bars */}
+          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flip-card border-l-4 border-l-gold bg-cream/70 p-5 dark:bg-surface">
+              <p className="text-xs font-medium text-muted">Total saldo</p>
+              <p className="mt-2 font-mono text-2xl font-bold tabular-nums tracking-tight text-foreground">
+                {formatRupiah(data.totalBalance)}
+              </p>
+              <p className="mt-2 text-xs text-muted">
+                {data.wallets.length} dompet aktif
               </p>
             </div>
 
-            <div className="rounded-2xl border border-border bg-surface p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted">Pengeluaran</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500/12 text-rose-600 dark:text-rose-400">
-                  <ArrowDownRight className="h-4 w-4" />
-                </span>
-              </div>
-              <p className="mt-2 font-mono text-2xl font-bold text-rose-600 dark:text-rose-400">
+            <div className="flip-card border-l-4 border-l-positive p-5">
+              <p className="text-xs font-medium text-muted">Pemasukan</p>
+              <p className="mt-2 font-mono text-2xl font-bold tabular-nums tracking-tight text-foreground">
+                {formatRupiah(data.periodIncome)}
+              </p>
+              <p className="mt-2 text-xs font-medium text-positive">
+                Periode {data.range.label.toLowerCase()}
+              </p>
+            </div>
+
+            <div className="flip-card border-l-4 border-l-coral p-5">
+              <p className="text-xs font-medium text-muted">Pengeluaran</p>
+              <p className="mt-2 font-mono text-2xl font-bold tabular-nums tracking-tight text-foreground">
                 {formatRupiah(data.periodExpense)}
               </p>
               {data.expenseChangePct !== null ? (
-                <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-0.5 text-[11px] font-medium">
-                  {data.expenseChangePct > 0 ? (
-                    <>
-                      <TrendingUp className="h-3 w-3 text-rose-500" />
-                      <span className="text-rose-600 dark:text-rose-400">
-                        +{Math.abs(data.expenseChangePct).toFixed(1)}% vs periode lalu
-                      </span>
-                    </>
-                  ) : data.expenseChangePct < 0 ? (
-                    <>
-                      <TrendingDown className="h-3 w-3 text-emerald-500" />
-                      <span className="text-emerald-600 dark:text-emerald-400">
-                        -{Math.abs(data.expenseChangePct).toFixed(1)}% vs periode lalu
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-muted">Sama dengan periode lalu</span>
-                  )}
-                </div>
-              ) : null}
+                <p
+                  className={`mt-2 font-mono text-xs font-medium tabular-nums ${
+                    data.expenseChangePct > 0
+                      ? "text-coral-dark dark:text-coral-light"
+                      : data.expenseChangePct < 0
+                        ? "text-positive"
+                        : "text-muted"
+                  }`}
+                >
+                  {data.expenseChangePct > 0
+                    ? `+${Math.abs(data.expenseChangePct).toFixed(1).replace(".", ",")}% vs periode lalu`
+                    : data.expenseChangePct < 0
+                      ? `-${Math.abs(data.expenseChangePct).toFixed(1).replace(".", ",")}% vs periode lalu`
+                      : "Sama vs periode lalu"}
+                </p>
+              ) : (
+                <p className="mt-2 text-xs text-muted">Belum ada pembanding</p>
+              )}
             </div>
 
-            <div className="rounded-2xl border border-border bg-surface p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted">Arus Kas Bersih</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/12 text-sky-600 dark:text-sky-400">
-                  <Wallet className="h-4 w-4" />
-                </span>
-              </div>
+            <div className="flip-card border-l-4 border-l-primary p-5">
+              <p className="text-xs font-medium text-muted">Arus kas bersih</p>
               <p
-                className={`mt-2 font-mono text-2xl font-bold ${
-                  data.netCashflow >= 0
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-rose-600 dark:text-rose-400"
+                className={`mt-2 font-mono text-2xl font-bold tabular-nums tracking-tight ${
+                  data.netCashflow >= 0 ? "text-positive" : "text-coral-dark dark:text-coral-light"
                 }`}
               >
                 {data.netCashflow >= 0 ? "+" : ""}
                 {formatRupiah(data.netCashflow)}
               </p>
+              <p className="mt-2 text-xs text-muted">
+                Selisih masuk dan keluar
+              </p>
             </div>
           </section>
 
-          {/* Banner Khusus "Uang Lupa Dicatat" */}
+          {/* Coral Left-Accent Callout for "Uang Lupa Dicatat" */}
           {data.lupaDicatatTotal > 0 ? (
             <Link
               href="/transactions"
-              className="flex items-center justify-between gap-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 transition-colors hover:bg-amber-500/15"
+              className="flip-card flex cursor-pointer items-center justify-between gap-4 border-l-4 border-l-coral bg-cream px-5 py-4 transition-colors hover:bg-gold-light/25 dark:bg-surface"
             >
-              <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400">
-                  <AlertTriangle className="h-4.5 w-4.5" />
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="rounded-full bg-coral px-3 py-1 font-mono text-xs font-bold tabular-nums text-white shadow-[var(--shadow-coral)]">
+                  {formatRupiah(data.lupaDicatatTotal)}
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
-                    Uang Lupa Dicatat: {formatRupiah(data.lupaDicatatTotal)}
+                  <p className="text-sm font-semibold text-foreground">
+                    Uang lupa dicatat
                   </p>
-                  <p className="text-xs text-amber-700/90 dark:text-amber-400/90">
-                    Terdapat {data.lupaDicatatCount} transaksi penyesuaian saldo pada
-                    periode ini. Cek detailnya di halaman Transaksi.
+                  <p className="text-xs text-muted">
+                    {data.lupaDicatatCount} penyesuaian saldo pada periode ini
                   </p>
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <ArrowRight className="h-4 w-4 shrink-0 stroke-[2] text-coral" />
             </Link>
           ) : null}
 
-          {/* Breakdown Pengeluaran per Kategori & Tren Harian */}
-          <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <div className="rounded-2xl border border-border bg-surface p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-base font-bold">Pengeluaran per Kategori</h2>
-                <span className="text-xs text-muted">
-                  Klik kategori untuk filter
+          {/* Asymmetric Primary Moment: 2/3 Daily Trend Chart + 1/3 Ranked Category List */}
+          <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="flip-card p-6 lg:col-span-8">
+              <div className="flip-divider mb-4 flex items-center justify-between gap-2 pb-3">
+                <h2 className="text-base font-bold text-foreground">
+                  Tren pengeluaran harian
+                </h2>
+                <span className="rounded-full bg-primary-bg px-3 py-0.5 text-xs font-medium text-primary-dark dark:text-primary">
+                  {data.range.label}
                 </span>
-              </div>
-
-              {data.categoryBreakdown.length === 0 ? (
-                <div className="flex h-52 items-center justify-center text-sm text-muted">
-                  Belum ada pengeluaran pada periode ini.
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <CategoryDonut
-                    items={data.categoryBreakdown
-                      .filter((c) => c.categoryId !== null)
-                      .map((c) => ({
-                        categoryId: c.categoryId as string,
-                        categoryName: c.categoryName,
-                        color: c.categoryColor,
-                        total: c.total,
-                        percentage: c.percentage,
-                      }))}
-                    totalExpense={data.periodExpense}
-                    onSelectCategory={(id) => handleCategoryNavigate(id)}
-                  />
-
-                  <div className="space-y-2 border-t border-border pt-3">
-                    {data.categoryBreakdown.slice(0, 6).map((item) => {
-                      const Icon = getIconComponent(item.categoryIcon);
-                      return (
-                        <button
-                          key={item.categoryId ?? item.categoryName}
-                          type="button"
-                          onClick={() => handleCategoryNavigate(item.categoryId)}
-                          className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-surface-muted"
-                        >
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <span
-                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-                              style={{
-                                backgroundColor: `${item.categoryColor}20`,
-                                color: item.categoryColor,
-                              }}
-                            >
-                              <Icon className="h-4 w-4" />
-                            </span>
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-medium">
-                                {item.categoryName}
-                              </p>
-                              <p className="text-xs text-muted">
-                                {item.count} transaksi · {item.percentage.toFixed(1)}%
-                              </p>
-                            </div>
-                          </div>
-                          <span className="font-mono text-sm font-semibold">
-                            {formatCompactRupiah(item.total)}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="rounded-2xl border border-border bg-surface p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-base font-bold">Tren Pengeluaran Harian</h2>
-                <span className="text-xs text-muted">{data.range.label}</span>
               </div>
               <DailyTrendBars points={data.dailyTrend} />
             </div>
+
+            <div className="flip-card p-6 lg:col-span-4">
+              <div className="flip-divider mb-4 flex items-center justify-between gap-2 pb-3">
+                <h2 className="text-base font-bold text-foreground">
+                  Per kategori
+                </h2>
+                <span className="text-xs text-muted">Klik untuk filter</span>
+              </div>
+
+              {data.categoryBreakdown.length === 0 ? (
+                <div className="flex h-64 items-center justify-center text-sm text-muted">
+                  Belum ada pengeluaran
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {data.categoryBreakdown.slice(0, 7).map((item) => (
+                    <button
+                      key={item.categoryId ?? item.categoryName}
+                      type="button"
+                      onClick={() => handleCategoryNavigate(item.categoryId)}
+                      className="block w-full cursor-pointer rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-primary-bg"
+                    >
+                      <div className="flex items-center justify-between gap-3 text-sm">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: item.categoryColor }}
+                          />
+                          <span className="truncate font-semibold text-foreground">
+                            {item.categoryName}
+                          </span>
+                        </span>
+                        <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-foreground">
+                          {formatRupiah(item.total)}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex items-center gap-3">
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-muted">
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${Math.min(100, item.percentage)}%`,
+                              backgroundColor: item.categoryColor,
+                            }}
+                          />
+                        </div>
+                        <span className="w-10 shrink-0 text-right font-mono text-[11px] font-medium tabular-nums text-muted">
+                          {item.percentage.toFixed(0)}%
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </section>
 
-          {/* Bottom 2-column grid: Top 5 Pengeluaran & Peringatan Budget Kritis */}
-          <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            {/* Top 5 Pengeluaran Terbesar */}
-            <div className="rounded-2xl border border-border bg-surface p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-base font-bold">Top 5 Pengeluaran Terbesar</h2>
+          {/* Secondary Asymmetric Row: Recent Transactions (7) + Top 5 & Critical Budgets (5) */}
+          <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Transaksi Terbaru */}
+            <div className="flip-card p-6 lg:col-span-7">
+              <div className="flip-divider mb-4 flex items-center justify-between gap-2 pb-3">
+                <h2 className="text-base font-bold text-foreground">
+                  Transaksi terbaru
+                </h2>
                 <Link
                   href="/transactions"
-                  className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+                  className="cursor-pointer text-xs font-semibold text-primary-dark hover:underline dark:text-primary"
                 >
                   Lihat semua
                 </Link>
               </div>
-              {data.topExpenses.length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted">
-                  Belum ada pengeluaran pada periode ini.
-                </p>
+
+              {data.recentTransactions.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-10 text-center">
+                  <p className="text-sm text-muted">
+                    Belum ada transaksi tercatat
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      window.dispatchEvent(new CustomEvent("arta:open-quick-entry"))
+                    }
+                    className="flip-btn-gold mt-4 inline-flex h-10 cursor-pointer items-center gap-2 px-5 text-sm"
+                  >
+                    <Plus className="h-4 w-4 stroke-[2]" />
+                    Catat transaksi pertama
+                  </button>
+                </div>
               ) : (
-                <div className="space-y-2.5">
-                  {data.topExpenses.map((tx) => {
-                    const Icon = getIconComponent(tx.categoryIcon ?? tx.walletIcon);
+                <div className="divide-y divide-border">
+                  {data.recentTransactions.map((tx) => {
+                    const isIncome = tx.type === "income";
+                    const isTransfer = tx.type === "transfer";
                     return (
                       <div
                         key={tx.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-background/60 px-3.5 py-2.5"
+                        className="flex h-13 items-center justify-between gap-4"
                       >
                         <div className="flex min-w-0 items-center gap-3">
                           <span
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
                             style={{
-                              backgroundColor: `${tx.categoryColor ?? "#64748b"}20`,
-                              color: tx.categoryColor ?? "#64748b",
+                              backgroundColor:
+                                tx.categoryColor ?? tx.walletColor ?? "#2ba8a2",
                             }}
-                          >
-                            <Icon className="h-4 w-4" />
-                          </span>
+                          />
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-medium">
-                              {tx.note || tx.categoryName || "Pengeluaran"}
+                            <p className="truncate text-sm font-semibold text-foreground">
+                              {isTransfer
+                                ? `Transfer ke ${tx.toWalletName ?? "Dompet"}`
+                                : tx.note || tx.categoryName || "Transaksi"}
                             </p>
                             <p className="truncate text-xs text-muted">
-                              {tx.walletName} · {formatShortDateID(tx.date)}
+                              {tx.walletName} · {formatDateID(tx.date)}
                             </p>
                           </div>
                         </div>
-                        <span className="shrink-0 font-mono text-sm font-semibold text-rose-600 dark:text-rose-400">
-                          -{formatRupiah(tx.amount)}
+                        <span
+                          className={`shrink-0 font-mono text-sm font-semibold tabular-nums ${
+                            isIncome
+                              ? "text-positive"
+                              : isTransfer
+                                ? "text-sky"
+                                : "text-foreground"
+                          }`}
+                        >
+                          {isIncome ? "+" : isTransfer ? "" : "-"}
+                          {formatRupiah(tx.amount)}
                         </span>
                       </div>
                     );
@@ -428,137 +416,114 @@ export default function DashboardPage() {
               )}
             </div>
 
-            {/* Peringatan Budget Kritis (>= 80%) */}
-            <div className="rounded-2xl border border-border bg-surface p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-base font-bold">Peringatan Budget Kritis</h2>
-                <Link
-                  href="/budgets"
-                  className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
-                >
-                  Kelola budget
-                </Link>
-              </div>
-              {data.criticalBudgets.length === 0 ? (
-                <div className="py-8 text-center text-sm text-muted">
-                  Semua budget masih aman di bawah 80%.
+            {/* Right Column: Top 5 & Critical Budgets */}
+            <div className="space-y-6 lg:col-span-5">
+              {/* Top 5 Pengeluaran Terbesar */}
+              <div className="flip-card p-6">
+                <div className="flip-divider mb-4 flex items-center justify-between gap-2 pb-3">
+                  <h2 className="text-base font-bold text-foreground">
+                    Pengeluaran terbesar
+                  </h2>
+                  <Link
+                    href="/transactions"
+                    className="cursor-pointer text-xs font-semibold text-primary-dark hover:underline dark:text-primary"
+                  >
+                    Semua
+                  </Link>
                 </div>
-              ) : (
-                <div className="space-y-3">
-                  {data.criticalBudgets.map((b) => (
-                    <Link
-                      key={b.id}
-                      href="/budgets"
-                      className="block rounded-xl border border-border/70 bg-background/60 p-3.5 transition-colors hover:bg-surface-muted"
-                    >
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="font-semibold">{b.categoryName}</span>
-                        <span
-                          className={`font-mono text-xs font-bold ${
-                            b.isOverBudget
-                              ? "text-rose-600 dark:text-rose-400"
-                              : "text-amber-600 dark:text-amber-400"
-                          }`}
-                        >
-                          {b.percentage.toFixed(0)}%
-                        </span>
-                      </div>
-                      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
-                        <div
-                          className={`h-full rounded-full ${
-                            b.isOverBudget ? "bg-rose-500" : "bg-amber-500"
-                          }`}
-                          style={{ width: `${Math.min(b.percentage, 100)}%` }}
-                        />
-                      </div>
-                      <p className="mt-1.5 text-xs text-muted">
-                        Terpakai {formatRupiah(b.spentAmount)} dari{" "}
-                        {formatRupiah(b.limitAmount)}
-                      </p>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
-
-          {/* Transaksi Terbaru */}
-          <section className="rounded-2xl border border-border bg-surface p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-bold">Transaksi Terbaru</h2>
-              <Link
-                href="/transactions"
-                className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
-              >
-                Semua transaksi
-              </Link>
-            </div>
-
-            {data.recentTransactions.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 text-center">
-                <p className="text-sm font-medium text-muted">
-                  Belum ada transaksi yang tercatat.
-                </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    window.dispatchEvent(new CustomEvent("arta:open-quick-entry"))
-                  }
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-600"
-                >
-                  <Plus className="h-4 w-4" />
-                  Catat Transaksi Pertama
-                </button>
-              </div>
-            ) : (
-              <div className="divide-y divide-border">
-                {data.recentTransactions.map((tx) => {
-                  const Icon = getIconComponent(tx.categoryIcon ?? tx.walletIcon);
-                  const isIncome = tx.type === "income";
-                  const isTransfer = tx.type === "transfer";
-                  return (
-                    <div
-                      key={tx.id}
-                      className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                          style={{
-                            backgroundColor: `${tx.categoryColor ?? tx.walletColor}20`,
-                            color: tx.categoryColor ?? tx.walletColor,
-                          }}
-                        >
-                          <Icon className="h-4 w-4" />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium">
-                            {isTransfer
-                              ? `Transfer ke ${tx.toWalletName ?? "Dompet"}`
-                              : tx.note || tx.categoryName || "Transaksi"}
-                          </p>
-                          <p className="truncate text-xs text-muted">
-                            {tx.walletName} · {formatDateID(tx.date)}
-                          </p>
+                {data.topExpenses.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-muted">
+                    Belum ada pengeluaran pada periode ini
+                  </p>
+                ) : (
+                  <div className="divide-y divide-border">
+                    {data.topExpenses.map((tx) => (
+                      <div
+                        key={tx.id}
+                        className="flex h-12 items-center justify-between gap-3"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            style={{
+                              backgroundColor: tx.categoryColor ?? "#ef6c4a",
+                            }}
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-foreground">
+                              {tx.note || tx.categoryName || "Pengeluaran"}
+                            </p>
+                            <p className="truncate text-xs text-muted">
+                              {tx.walletName} · {formatShortDateID(tx.date)}
+                            </p>
+                          </div>
                         </div>
+                        <span className="shrink-0 font-mono text-sm font-semibold tabular-nums text-coral-dark dark:text-coral-light">
+                          -{formatRupiah(tx.amount)}
+                        </span>
                       </div>
-                      <span
-                        className={`shrink-0 font-mono text-sm font-semibold ${
-                          isIncome
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : isTransfer
-                            ? "text-sky-600 dark:text-sky-400"
-                            : "text-rose-600 dark:text-rose-400"
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Peringatan Budget Kritis (>= 80%) */}
+              <div className="flip-card p-6">
+                <div className="flip-divider mb-4 flex items-center justify-between gap-2 pb-3">
+                  <h2 className="text-base font-bold text-foreground">
+                    Budget mendekati batas
+                  </h2>
+                  <Link
+                    href="/budgets"
+                    className="cursor-pointer text-xs font-semibold text-primary-dark hover:underline dark:text-primary"
+                  >
+                    Kelola
+                  </Link>
+                </div>
+                {data.criticalBudgets.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-muted">
+                    Semua budget aman di bawah 80%
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {data.criticalBudgets.map((b) => (
+                      <Link
+                        key={b.id}
+                        href="/budgets"
+                        className={`block cursor-pointer rounded-xl border border-border border-l-4 bg-cream/60 p-3 transition-colors hover:bg-primary-bg dark:bg-background ${
+                          b.isOverBudget ? "border-l-coral" : "border-l-gold"
                         }`}
                       >
-                        {isIncome ? "+" : isTransfer ? "" : "-"}
-                        {formatRupiah(tx.amount)}
-                      </span>
-                    </div>
-                  );
-                })}
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="font-semibold text-foreground">
+                            {b.categoryName}
+                          </span>
+                          <span
+                            className={`font-mono text-xs font-bold tabular-nums ${
+                              b.isOverBudget ? "text-coral-dark dark:text-coral-light" : "text-gold-dark dark:text-gold"
+                            }`}
+                          >
+                            {b.percentage.toFixed(0)}%
+                          </span>
+                        </div>
+                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
+                          <div
+                            className={`h-full rounded-full ${
+                              b.isOverBudget ? "bg-coral" : "bg-gold"
+                            }`}
+                            style={{ width: `${Math.min(b.percentage, 100)}%` }}
+                          />
+                        </div>
+                        <p className="mt-2 font-mono text-xs tabular-nums text-muted">
+                          {formatRupiah(b.spentAmount)} /{" "}
+                          {formatRupiah(b.limitAmount)}
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </section>
         </>
       ) : null}

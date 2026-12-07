@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Loader2, LogIn, Wallet } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
-export default function MasukPage() {
+export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,7 +27,7 @@ export default function MasukPage() {
       const data = (await res.json().catch(() => ({}))) as { error?: string };
 
       if (!res.ok) {
-        setError(data.error ?? "Gagal masuk. Periksa kembali email dan kata sandi.");
+        setError(data.error ?? "Gagal masuk, periksa email dan kata sandi");
         setLoading(false);
         return;
       }
@@ -35,30 +35,39 @@ export default function MasukPage() {
       router.push("/");
       router.refresh();
     } catch {
-      setError("Terjadi kesalahan jaringan. Silakan coba lagi.");
+      setError("Terjadi kesalahan jaringan, coba lagi");
       setLoading(false);
     }
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
-      <div className="w-full max-w-md space-y-6 rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
+      <div className="flip-card w-full max-w-md space-y-6 border-t-4 border-t-primary p-6 sm:p-8">
         <div className="flex flex-col items-center text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-            <Wallet className="h-6 w-6" />
+          {/* Retro Fanned Card Logo */}
+          <div className="relative mb-3 flex h-14 w-28 items-center justify-center">
+            <span className="absolute h-11 w-8 -translate-x-5 -rotate-18 rounded-lg border-2 border-[#123332]/20 bg-coral" />
+            <span className="absolute h-11 w-8 translate-x-5 rotate-18 rounded-lg border-2 border-[#123332]/20 bg-sky" />
+            <span className="absolute h-11 w-8 -rotate-6 rounded-lg border-2 border-[#123332]/20 bg-gold" />
+            <span className="relative -rotate-2 rounded-xl border-2 border-[#123332] bg-cream px-4 py-1.5 text-lg font-extrabold tracking-wider text-primary-dark shadow-[var(--shadow-card)]">
+              ARTA
+            </span>
           </div>
+          <span className="rounded-full border-2 border-border bg-cream px-3 py-0.5 text-[11px] font-bold tracking-wider text-primary-dark">
+            BUKU KAS PRIBADI
+          </span>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-foreground">
             Masuk ke Arta
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Catat pengeluaran dan pantau arus kas harianmu.
+            Catat pengeluaran dan pantau arus kas harian
           </p>
         </div>
 
         {error ? (
           <div
             role="alert"
-            className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:text-rose-400"
+            className="rounded-xl border-2 border-coral/40 bg-coral/10 px-4 py-3 text-sm font-medium text-coral-dark dark:text-coral-light"
           >
             {error}
           </div>
@@ -68,7 +77,7 @@ export default function MasukPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="email"
-              className="block text-sm font-medium text-foreground"
+              className="block text-sm font-semibold text-foreground"
             >
               Email
             </label>
@@ -80,16 +89,16 @@ export default function MasukPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@contoh.com"
-              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="flip-input h-11 w-full px-3.5 text-sm"
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="password"
-              className="block text-sm font-medium text-foreground"
+              className="block text-sm font-semibold text-foreground"
             >
-              Kata Sandi
+              Kata sandi
             </label>
             <input
               id="password"
@@ -99,25 +108,22 @@ export default function MasukPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Masukkan kata sandi"
-              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="flip-input h-11 w-full px-3.5 text-sm"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flip-btn-gold flex h-11 w-full cursor-pointer items-center justify-center gap-2 px-5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Memproses...
+                <Loader2 className="h-4 w-4 animate-spin stroke-[2]" />
+                Memproses
               </>
             ) : (
-              <>
-                <LogIn className="h-4 w-4" />
-                Masuk
-              </>
+              "Masuk"
             )}
           </button>
         </form>
@@ -126,9 +132,9 @@ export default function MasukPage() {
           Belum punya akun?{" "}
           <Link
             href="/register"
-            className="font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+            className="cursor-pointer font-semibold text-primary-dark hover:underline dark:text-primary"
           >
-            Daftar sekarang
+            Daftar
           </Link>
         </p>
       </div>

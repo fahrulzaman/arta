@@ -31,6 +31,23 @@ const DESKTOP_NAV_ITEMS = [
   { href: "/settings", label: "Pengaturan", icon: Settings },
 ] as const;
 
+function ArtaRetroMark() {
+  return (
+    <span className="relative flex items-center gap-2.5">
+      <span className="relative flex h-8 w-8 items-center justify-center">
+        <span className="absolute h-6 w-5 -rotate-12 rounded-md border border-[#123332]/20 bg-coral" />
+        <span className="absolute h-6 w-5 rotate-12 rounded-md border border-[#123332]/20 bg-gold" />
+        <span className="relative flex h-6 w-6 items-center justify-center rounded-md border-2 border-[#123332] bg-cream font-mono text-xs font-extrabold text-primary-dark">
+          A
+        </span>
+      </span>
+      <span className="-rotate-2 rounded-md border-2 border-foreground/80 bg-cream px-2 py-0.5 text-sm font-extrabold tracking-wide text-primary-dark">
+        ARTA
+      </span>
+    </span>
+  );
+}
+
 export function AppShell({
   user,
   children,
@@ -96,7 +113,6 @@ export function AppShell({
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
-  const firstName = user.name.trim().split(/\s+/)[0] || user.name;
   const initials = user.name
     .trim()
     .split(/\s+/)
@@ -107,24 +123,23 @@ export function AppShell({
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Desktop Left Sidebar */}
-      <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-64 md:flex-col md:border-r md:border-border md:bg-surface">
-        <div className="flex h-16 items-center justify-between px-5">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 text-base font-bold text-white shadow-sm">
-              A
-            </span>
-            <span className="text-lg font-bold tracking-tight">Arta</span>
+      <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-64 md:flex-col md:border-r-2 md:border-dashed md:border-border md:bg-sidebar">
+        <div className="flex h-16 items-center justify-between px-4">
+          <Link href="/" className="cursor-pointer">
+            <ArtaRetroMark />
           </Link>
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={
-              resolvedTheme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"
+              resolvedTheme === "dark"
+                ? "Aktifkan mode terang"
+                : "Aktifkan mode gelap"
             }
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface-muted/60 text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-border bg-surface text-muted transition-colors hover:border-primary hover:text-primary-dark"
           >
-            <Sun className="hidden h-4 w-4 dark:block" />
-            <Moon className="block h-4 w-4 dark:hidden" />
+            <Sun className="hidden h-4 w-4 stroke-[1.75] dark:block" />
+            <Moon className="block h-4 w-4 stroke-[1.75] dark:hidden" />
           </button>
         </div>
 
@@ -132,19 +147,19 @@ export function AppShell({
           <button
             type="button"
             onClick={() => openQuickEntry({})}
-            className="flex w-full items-center justify-between rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600 active:scale-[0.99]"
+            className="flip-btn-gold flex h-11 w-full cursor-pointer items-center justify-between px-4 text-sm"
           >
             <span className="flex items-center gap-2">
-              <Plus className="h-4 w-4 stroke-[2.5]" />
-              Catat Transaksi
+              <Plus className="h-4 w-4 stroke-[2]" />
+              Catat transaksi
             </span>
-            <kbd className="rounded-md bg-emerald-600/80 px-1.5 py-0.5 font-mono text-[11px] font-medium text-emerald-50">
+            <kbd className="rounded-full border border-[#123332]/25 bg-white/50 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#123332]">
               N
             </kbd>
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3">
+        <nav className="flex-1 space-y-1.5 px-3" aria-label="Navigasi samping">
           {DESKTOP_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
@@ -152,29 +167,35 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                className={`flex h-10 cursor-pointer items-center gap-3 rounded-full px-3.5 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400"
-                    : "text-muted hover:bg-surface-muted hover:text-foreground"
+                    ? "border-2 border-primary/40 bg-surface text-primary-dark shadow-[var(--shadow-card)] dark:text-primary"
+                    : "border-2 border-transparent text-foreground-secondary hover:bg-surface/70 hover:text-foreground"
                 }`}
               >
-                <Icon className="h-4.5 w-4.5 shrink-0" />
+                <Icon
+                  className={`h-4 w-4 shrink-0 stroke-[1.75] ${
+                    active ? "text-primary" : "text-muted"
+                  }`}
+                />
                 <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-border p-4">
+        <div className="border-t-2 border-dashed border-border p-3">
           <Link
             href="/settings"
-            className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-surface-muted"
+            className="flex cursor-pointer items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-surface"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-primary/40 bg-cream text-xs font-bold text-primary-dark">
               {initials || "AR"}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{user.name}</p>
+              <p className="truncate text-sm font-semibold text-foreground">
+                {user.name}
+              </p>
               <p className="truncate text-xs text-muted">{user.email}</p>
             </div>
           </Link>
@@ -182,45 +203,41 @@ export function AppShell({
       </aside>
 
       {/* Mobile Top Bar */}
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border bg-surface/90 px-4 backdrop-blur-md md:hidden">
-        <div className="flex items-center gap-2.5">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-sm font-bold text-white">
-              A
-            </span>
-            <span className="text-base font-bold tracking-tight">Arta</span>
-          </Link>
-          <span className="text-xs text-muted">· Halo, {firstName}</span>
-        </div>
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b-2 border-dashed border-border bg-surface/95 px-4 backdrop-blur-sm md:hidden">
+        <Link href="/" className="cursor-pointer">
+          <ArtaRetroMark />
+        </Link>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={
-              resolvedTheme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"
+              resolvedTheme === "dark"
+                ? "Aktifkan mode terang"
+                : "Aktifkan mode gelap"
             }
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface-muted/60 text-muted transition-colors hover:text-foreground"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-border bg-cream text-muted transition-colors hover:border-primary hover:text-foreground"
           >
-            <Sun className="hidden h-4 w-4 dark:block" />
-            <Moon className="block h-4 w-4 dark:hidden" />
+            <Sun className="hidden h-4 w-4 stroke-[1.75] dark:block" />
+            <Moon className="block h-4 w-4 stroke-[1.75] dark:hidden" />
           </button>
           <Link
             href="/settings"
             aria-label="Pengaturan"
-            className={`flex h-9 w-9 items-center justify-center rounded-xl border border-border transition-colors ${
+            className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 transition-colors ${
               isActive("/settings")
-                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                : "bg-surface-muted/60 text-muted hover:text-foreground"
+                ? "border-primary bg-primary-bg text-primary-dark"
+                : "border-border bg-cream text-muted hover:border-primary hover:text-foreground"
             }`}
           >
-            <Settings className="h-4 w-4" />
+            <Settings className="h-4 w-4 stroke-[1.75]" />
           </Link>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="pb-24 md:pb-8 md:pl-64">
-        <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8">
+      <main className="pb-24 md:pb-12 md:pl-64">
+        <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </div>
       </main>
@@ -228,7 +245,7 @@ export function AppShell({
       {/* Mobile Fixed Bottom Navigation */}
       <nav
         aria-label="Navigasi utama"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-dashed border-border bg-surface/95 backdrop-blur-sm md:hidden"
       >
         <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-center px-2">
           <MobileNavItem
@@ -243,18 +260,16 @@ export function AppShell({
             icon={ArrowLeftRight}
             active={isActive("/transactions")}
           />
-
-          <div className="flex items-center justify-center">
+          <div className="flex justify-center">
             <button
               type="button"
               onClick={() => openQuickEntry({})}
               aria-label="Catat transaksi baru"
-              className="-mt-5 flex h-13 w-13 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/30 ring-4 ring-background transition-transform active:scale-95"
+              className="flip-btn-gold flex h-12 w-12 cursor-pointer items-center justify-center"
             >
-              <Plus className="h-6 w-6 stroke-[2.5]" />
+              <Plus className="h-5 w-5 stroke-[2.25]" />
             </button>
           </div>
-
           <MobileNavItem
             href="/budgets"
             label="Budget"
@@ -294,13 +309,11 @@ function MobileNavItem({
   return (
     <Link
       href={href}
-      className={`flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium transition-colors ${
-        active
-          ? "text-emerald-600 dark:text-emerald-400"
-          : "text-muted hover:text-foreground"
+      className={`flex cursor-pointer flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium transition-colors ${
+        active ? "text-primary-dark dark:text-primary" : "text-muted hover:text-foreground"
       }`}
     >
-      <Icon className="h-5 w-5" />
+      <Icon className="h-4 w-4 stroke-[1.75]" />
       <span>{label}</span>
     </Link>
   );

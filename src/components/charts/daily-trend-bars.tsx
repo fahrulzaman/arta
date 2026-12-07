@@ -18,6 +18,17 @@ function formatIDR(amount: number): string {
   return `Rp ${idrFormatter.format(Math.round(amount))}`;
 }
 
+function formatAxisCompact(amount: number): string {
+  if (amount <= 0) return "0";
+  if (amount >= 1_000_000) {
+    return `${(amount / 1_000_000).toFixed(1).replace(".", ",")}jt`;
+  }
+  if (amount >= 1_000) {
+    return `${Math.round(amount / 1_000)}rb`;
+  }
+  return String(Math.round(amount));
+}
+
 function formatShortAxisDate(dateStr: string): string {
   const parts = dateStr.split("-");
   if (parts.length !== 3) return dateStr;
@@ -29,69 +40,97 @@ export function DailyTrendBars({ points }: DailyTrendBarsProps) {
 
   if (points.length === 0) {
     return (
-      <div className="flex h-44 items-center justify-center rounded-xl bg-surface-muted/40 text-sm text-muted">
-        Belum ada data tren harian pada periode ini.
+      <div className="flex h-64 items-center justify-center rounded-xl border-2 border-dashed border-border bg-cream text-sm text-muted">
+        Belum ada pengeluaran pada periode ini
       </div>
     );
   }
 
-  const maxExpense = Math.max(...points.map((p) => p.expense), 1);
+  const maxExpense = Math.max(...points.map((p) => p.expense), 0);
+  const scaleMax = maxExpense > 0 ? maxExpense : 1;
+  const peakIndex =
+    maxExpense > 0
+      ? points.findIndex((p) => p.expense === maxExpense)
+      : -1;
   const activePoint =
     activeIndex !== null && points[activeIndex] ? points[activeIndex] : null;
 
-  const svgWidth = 560;
-  const svgHeight = 160;
-  const padTop = 14;
-  const padBottom = 24;
+  const svgWidth = 640;
+  const svgHeight = 236;
+  const padTop = 16;
+  const padRight = 52;
+  const padBottom = 28;
+  const chartWidth = svgWidth - padRight;
   const chartHeight = svgHeight - padTop - padBottom;
-  const slotWidth = svgWidth / points.length;
-  const barWidth = Math.max(Math.min(slotWidth * 0.62, 22), 4);
+  const slotWidth = chartWidth / points.length;
+  const barWidth = Math.max(Math.min(slotWidth * 0.58, 22), 4);
+  const labelStep = Math.max(1, Math.ceil(points.length / 7));
 
-  const labelStep = Math.max(1, Math.ceil(points.length / 6));
+  const gridLines = [
+    { y: padTop, label: formatAxisCompact(maxExpense) },
+    { y: padTop + chartHeight / 2, label: formatAxisCompact(maxExpense / 2) },
+    { y: padTop + chartHeight, label: "0" },
+  ];
 
   return (
-    <div className="space-y-2">
-      <div className="flex min-h-[24px] items-center justify-between text-xs">
+    <div className="space-y-4">
+      <div className="flex min-h-[28px] flex-wrap items-center justify-between gap-2 text-xs">
         {activePoint ? (
-          <div className="flex items-center gap-2 rounded-lg bg-surface-muted px-2.5 py-1 text-foreground">
-            <span className="font-medium text-muted">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-cream px-3 py-1 font-mono tabular-nums">
+            <span className="text-muted">
               {formatShortAxisDate(activePoint.date)}
             </span>
-            <span className="font-semibold tabular-nums">
+            <span className="font-semibold text-foreground">
               {formatIDR(activePoint.expense)}
             </span>
           </div>
         ) : (
           <span className="text-muted">
-            Sentuh atau arahkan kursor ke batang untuk detail
+            Arahkan kursor atau sentuh batang untuk detail harian
           </span>
         )}
-        <span className="tabular-nums text-muted">
-          Maks: {formatIDR(maxExpense)}
+        <span className="rounded-full border border-border bg-cream px-3 py-1 font-mono tabular-nums text-foreground-secondary">
+          Puncak {formatIDR(maxExpense)}
         </span>
       </div>
 
       <div className="w-full overflow-hidden">
         <svg
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-          className="h-44 w-full select-none"
+          className="h-64 w-full select-none"
           role="img"
           aria-label="Grafik batang pengeluaran harian"
         >
-          <line
-            x1={0}
-            y1={padTop + chartHeight}
-            x2={svgWidth}
-            y2={padTop + chartHeight}
-            className="stroke-border"
-            strokeWidth={1}
-          />
+          {gridLines.map((line, i) => (
+            <g key={line.y}>
+              <line
+                x1={0}
+                y1={line.y}
+                x2={chartWidth}
+                y2={line.y}
+                className="stroke-border"
+                strokeWidth={1.5}
+                strokeDasharray={i < 2 ? "4 4" : undefined}
+              />
+              <text
+                x={svgWidth - 2}
+                y={line.y + 4}
+                textAnchor="end"
+                className="fill-muted font-mono text-[11px]"
+              >
+                {line.label}
+              </text>
+            </g>
+          ))}
+
           {points.map((point, idx) => {
-            const ratio = point.expense / maxExpense;
-            const barHeight = point.expense > 0 ? Math.max(ratio * chartHeight, 4) : 2;
+            const ratio = point.expense / scaleMax;
+            const barHeight =
+              point.expense > 0 ? Math.max(ratio * chartHeight, 6) : 3;
             const x = idx * slotWidth + (slotWidth - barWidth) / 2;
             const y = padTop + chartHeight - barHeight;
             const isActive = activeIndex === idx;
+            const isPeak = idx === peakIndex;
 
             return (
               <g
@@ -105,9 +144,9 @@ export function DailyTrendBars({ points }: DailyTrendBarsProps) {
               >
                 <rect
                   x={idx * slotWidth}
-                  y={0}
+                  y={padTop}
                   width={slotWidth}
-                  height={svgHeight - padBottom}
+                  height={chartHeight}
                   fill="transparent"
                 />
                 <rect
@@ -115,21 +154,23 @@ export function DailyTrendBars({ points }: DailyTrendBarsProps) {
                   y={y}
                   width={barWidth}
                   height={barHeight}
-                  rx={Math.min(barWidth / 2, 4)}
-                  className={
+                  rx={6}
+                  className={`transition-[fill,opacity] duration-150 ${
                     point.expense === 0
                       ? "fill-surface-muted"
                       : isActive
-                        ? "fill-emerald-400 dark:fill-emerald-400"
-                        : "fill-emerald-500/85 dark:fill-emerald-500/80"
-                  }
+                        ? "fill-coral"
+                        : isPeak
+                          ? "fill-gold-dark dark:fill-gold"
+                          : "fill-primary/75 hover:fill-primary"
+                  }`}
                 />
                 {idx % labelStep === 0 || idx === points.length - 1 ? (
                   <text
                     x={idx * slotWidth + slotWidth / 2}
                     y={svgHeight - 6}
                     textAnchor="middle"
-                    className="fill-muted text-[10px]"
+                    className="fill-muted font-mono text-[11px]"
                   >
                     {formatShortAxisDate(point.date)}
                   </text>

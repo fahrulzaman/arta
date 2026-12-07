@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Loader2, Sparkles, X } from "lucide-react";
+import { Check, Loader2, X } from "lucide-react";
 import type { Category, TransactionType, Wallet } from "@/db/schema";
 import { formatRupiah, getTodayDateString } from "@/lib/format";
 import { parseQuickInput } from "@/lib/quick-parser";
@@ -290,39 +290,38 @@ function QuickEntryModalContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-entry-title"
-        className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-border bg-surface p-5 shadow-2xl sm:max-w-xl sm:rounded-2xl sm:p-6"
+        className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border-2 border-border bg-surface p-5 shadow-[var(--shadow-card)] sm:max-w-xl sm:rounded-3xl sm:p-6"
       >
-        <div className="flex items-center justify-between border-b border-border pb-3.5">
+        <div className="flip-divider flex items-center justify-between pb-4">
           <div>
-            <h2 id="quick-entry-title" className="text-lg font-bold">
-              Catat Transaksi
+            <h2 id="quick-entry-title" className="text-lg font-bold text-foreground">
+              Catat transaksi
             </h2>
             <p className="text-xs text-muted">
-              Ketik cepat atau gunakan form 3-tap di bawah
+              Ketik cepat atau gunakan form di bawah
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup modal"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-border bg-cream text-muted transition-colors hover:border-primary hover:text-foreground"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4 stroke-[1.75]" />
           </button>
         </div>
 
         {error ? (
-          <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+          <div className="mt-4 rounded-xl border-2 border-coral/40 bg-coral/10 px-3 py-2 text-xs font-medium text-coral-dark dark:text-coral-light">
             {error}
           </div>
         ) : null}
 
         {/* Section 1: Input Cepat (Quick-Text) */}
-        <section className="mt-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-3.5">
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Input Cepat</span>
-          </div>
+        <section className="mt-4 rounded-2xl border-2 border-dashed border-primary/35 bg-primary-bg/70 p-4">
+          <p className="mb-2 text-xs font-semibold text-primary-dark dark:text-primary">
+            Input cepat
+          </p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
               type="text"
@@ -334,63 +333,60 @@ function QuickEntryModalContent({
                   void handleQuickSubmit();
                 }
               }}
-              placeholder='Coba ketik: "kopi 25rb e-wallet" atau "tf 500rb bank ke tunai"'
-              className="flex-1 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-emerald-500"
+              placeholder='Contoh: "kopi 25rb e-wallet" atau "tf 500rb bank ke tunai"'
+              className="flip-input h-10 flex-1 px-3 text-sm"
             />
             <button
               type="button"
               disabled={submitting || !parsedQuick.isValid}
               onClick={() => void handleQuickSubmit()}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flip-btn-gold inline-flex h-10 cursor-pointer items-center justify-center gap-2 px-5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              Simpan Cepat
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin stroke-[1.75]" /> : null}
+              Simpan cepat
             </button>
           </div>
 
           {quickText.trim() ? (
-            <div className="mt-3 space-y-2.5">
-              <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="rounded-full bg-surface px-2.5 py-1 font-medium border border-border">
-                  Tipe: {TYPE_LABELS[parsedQuick.type]}
+            <div className="mt-3 space-y-2">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-full border border-border bg-surface px-2.5 py-1 font-semibold text-foreground">
+                  {TYPE_LABELS[parsedQuick.type]}
                 </span>
-                <span className="rounded-full bg-surface px-2.5 py-1 font-medium border border-border">
-                  Nominal:{" "}
+                <span className="rounded-full border border-border bg-surface px-2.5 py-1 font-mono font-semibold tabular-nums text-foreground">
                   {parsedQuick.amount ? formatRupiah(parsedQuick.amount) : "—"}
                 </span>
-                <span className="rounded-full bg-surface px-2.5 py-1 font-medium border border-border">
-                  Dompet:{" "}
+                <span className="rounded-full border border-border bg-surface px-2.5 py-1 font-semibold text-foreground">
                   {parsedQuick.walletId
                     ? walletMap.get(parsedQuick.walletId)?.name ?? "—"
                     : "—"}
                 </span>
                 {parsedQuick.type === "transfer" ? (
-                  <span className="rounded-full bg-surface px-2.5 py-1 font-medium border border-border">
-                    Tujuan:{" "}
+                  <span className="rounded-full border border-border bg-surface px-2.5 py-1 font-semibold text-foreground">
+                    Ke{" "}
                     {parsedQuick.toWalletId
                       ? walletMap.get(parsedQuick.toWalletId)?.name ?? "—"
                       : "—"}
                   </span>
                 ) : (
-                  <span className="rounded-full bg-surface px-2.5 py-1 font-medium border border-border">
-                    Kategori:{" "}
+                  <span className="rounded-full border border-border bg-surface px-2.5 py-1 font-semibold text-foreground">
                     {parsedQuick.categoryId
                       ? categoryMap.get(parsedQuick.categoryId)?.name ?? "—"
                       : "—"}
                   </span>
                 )}
                 {parsedQuick.note ? (
-                  <span className="rounded-full bg-surface px-2.5 py-1 font-medium border border-border">
-                    Catatan: {parsedQuick.note}
+                  <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-foreground-secondary">
+                    {parsedQuick.note}
                   </span>
                 ) : null}
               </div>
               <button
                 type="button"
                 onClick={handleApplyToForm}
-                className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+                className="cursor-pointer text-xs font-semibold text-primary-dark hover:underline dark:text-primary"
               >
-                Terapkan ke Form
+                Terapkan ke form
               </button>
             </div>
           ) : null}

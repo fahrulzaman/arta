@@ -3,35 +3,202 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f8fafc;
-  --foreground: #09090b;
+  --primary: #2ba8a2;
+  --primary-light: #3cc4bd;
+  --primary-dark: #1e8c86;
+  --primary-bg: #e8f6f5;
+
+  --gold: #ffd23f;
+  --gold-light: #ffe47a;
+  --gold-dark: #e6b800;
+
+  --coral: #ef6c4a;
+  --coral-light: #ff8a6a;
+  --coral-dark: #d45233;
+
+  --cream: #fff8e7;
+  --sky: #5dade2;
+
+  --sidebar: #e8f6f5;
+  --background: #eff8f7;
   --surface: #ffffff;
-  --surface-muted: #f1f5f9;
-  --border: #e2e8f0;
-  --muted: #64748b;
-  --accent: #10b981;
+  --surface-muted: #e2f2f1;
+  --border: rgba(30, 140, 134, 0.18);
+
+  --foreground: #123332;
+  --foreground-secondary: #37615f;
+  --muted: #587f7d;
+
+  --accent: #2ba8a2;
+  --accent-hover: #1e8c86;
+  --positive: #27ae60;
+  --negative: #e74c3c;
+  --warning: #ef6c4a;
+
+  --shadow-card: 0 4px 20px rgba(43, 168, 162, 0.12);
+  --shadow-gold: 0 4px 16px rgba(255, 210, 63, 0.42);
+  --shadow-teal: 0 4px 16px rgba(43, 168, 162, 0.3);
+  --shadow-coral: 0 4px 16px rgba(239, 108, 74, 0.32);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --surface: #18181b;
-  --surface-muted: #27272a;
-  --border: #27272a;
-  --muted: #a1a1aa;
-  --accent: #10b981;
+  --primary: #3cc4bd;
+  --primary-light: #5dd7d1;
+  --primary-dark: #2ba8a2;
+  --primary-bg: #173030;
+
+  --gold: #ffd23f;
+  --gold-light: #ffe47a;
+  --gold-dark: #e6b800;
+
+  --coral: #ff7e5f;
+  --coral-light: #ff9c84;
+  --coral-dark: #ef6c4a;
+
+  --cream: #1f3534;
+  --sky: #5dade2;
+
+  --sidebar: #0e1c1c;
+  --background: #122424;
+  --surface: #182e2e;
+  --surface-muted: #213c3c;
+  --border: rgba(60, 196, 189, 0.2);
+
+  --foreground: #f5faf9;
+  --foreground-secondary: #b2d4d2;
+  --muted: #82a8a6;
+
+  --accent: #3cc4bd;
+  --accent-hover: #5dd7d1;
+  --positive: #34d399;
+  --negative: #ff7a6b;
+  --warning: #ff8a6a;
+
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
+  --shadow-gold: 0 4px 16px rgba(255, 210, 63, 0.25);
+  --shadow-teal: 0 4px 16px rgba(60, 196, 189, 0.22);
+  --shadow-coral: 0 4px 16px rgba(239, 108, 74, 0.25);
 }
 
 @theme inline {
+  --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-bg: var(--primary-bg);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-gold-dark: var(--gold-dark);
+  --color-coral: var(--coral);
+  --color-coral-light: var(--coral-light);
+  --color-coral-dark: var(--coral-dark);
+  --color-cream: var(--cream);
+  --color-sky: var(--sky);
+  --color-sidebar: var(--sidebar);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-foreground-secondary: var(--foreground-secondary);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-border: var(--border);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary,
+  a[href],
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+.flip-card {
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.flip-btn-gold {
+  border-radius: 9999px;
+  background-color: var(--gold);
+  color: #123332;
+  font-weight: 600;
+  box-shadow: var(--shadow-gold);
+  transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+.flip-btn-gold:hover:not(:disabled) {
+  background-color: var(--gold-dark);
+}
+.flip-btn-gold:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.flip-btn-teal {
+  border-radius: 9999px;
+  background-color: var(--primary);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: var(--shadow-teal);
+  transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+.flip-btn-teal:hover:not(:disabled) {
+  background-color: var(--primary-dark);
+}
+.flip-btn-teal:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.flip-btn-secondary {
+  border-radius: 9999px;
+  border: 2px solid var(--border);
+  background-color: var(--surface);
+  color: var(--foreground);
+  font-weight: 500;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+.flip-btn-secondary:hover:not(:disabled) {
+  background-color: var(--primary-bg);
+  border-color: var(--primary);
+}
+.flip-btn-secondary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.flip-input {
+  border-radius: 0.75rem;
+  border: 2px solid var(--border);
+  background-color: var(--cream);
+  color: var(--foreground);
+  transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+}
+.flip-input::placeholder {
+  color: var(--muted);
+}
+.flip-input:focus {
+  border-color: var(--primary);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(43, 168, 162, 0.18);
+}
+
+.flip-divider {
+  border-bottom: 2px dashed var(--border);
 }
 
 body {

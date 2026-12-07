@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Catat pengeluaran dan pantau arus kas pribadi dengan cepat",
     start_url: "/",
     display: "standalone",
-    background_color: "#09090b",
-    theme_color: "#10b981",
+    background_color: "#eff8f7",
+    theme_color: "#2ba8a2",
     icons: [
       {
         src: "/icons/icon-192.png",

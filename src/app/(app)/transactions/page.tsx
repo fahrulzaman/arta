@@ -263,36 +263,36 @@ function TransaksiContent() {
   const exportUrl = `/api/export?format=csv&${buildQueryString()}`;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flip-divider flex flex-wrap items-end justify-between gap-4 pb-4">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--foreground)]">
-            Riwayat Transaksi
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Riwayat transaksi
           </h1>
-          <p className="text-sm text-[var(--muted)]">
-            Telusuri, ubah, atau ekspor semua catatan keuanganmu.
+          <p className="mt-1 text-sm text-muted">
+            Telusuri, ubah, atau ekspor catatan keuangan
           </p>
         </div>
         <a
           href={exportUrl}
           download
-          className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--foreground)] transition hover:bg-[var(--surface-muted)]"
+          className="flip-btn-secondary inline-flex h-10 cursor-pointer items-center gap-2 px-4 text-sm"
         >
-          <Download className="h-4 w-4" />
+          <Download className="h-4 w-4 stroke-[1.75] text-primary" />
           Ekspor CSV
         </a>
       </div>
 
       {/* Filter Bar */}
-      <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+      <div className="flip-card space-y-3 p-4">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 stroke-[1.75] text-muted" />
           <input
             type="text"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Cari catatan, kategori, atau dompet..."
-            className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] py-2 pr-4 pl-9 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
+            placeholder="Cari transaksi"
+            className="flip-input h-10 w-full py-2 pr-4 pl-10 text-sm"
           />
         </div>
 
@@ -302,10 +302,10 @@ function TransaksiContent() {
               key={opt.value || "all"}
               type="button"
               onClick={() => setType(opt.value)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              className={`h-9 cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors ${
                 type === opt.value
-                  ? "bg-[var(--accent)] text-white"
-                  : "bg-[var(--surface-muted)] text-[var(--foreground)] hover:opacity-80"
+                  ? "bg-primary text-white shadow-[var(--shadow-teal)]"
+                  : "border-2 border-border bg-cream text-foreground-secondary hover:border-primary"
               }`}
             >
               {opt.label}

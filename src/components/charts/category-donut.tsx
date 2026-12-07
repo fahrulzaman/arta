@@ -25,20 +25,6 @@ function formatIDR(amount: number): string {
   return amount < 0 ? `-${formatted}` : formatted;
 }
 
-function formatCompactIDR(amount: number): string {
-  const abs = Math.abs(amount);
-  if (abs >= 1_000_000_000) {
-    return `Rp ${(abs / 1_000_000_000).toFixed(1).replace(".", ",")} M`;
-  }
-  if (abs >= 1_000_000) {
-    return `Rp ${(abs / 1_000_000).toFixed(1).replace(".", ",")} jt`;
-  }
-  if (abs >= 1_000) {
-    return `Rp ${Math.round(abs / 1_000)} rb`;
-  }
-  return `Rp ${idrFormatter.format(Math.round(abs))}`;
-}
-
 export function CategoryDonut({
   items,
   totalExpense,
@@ -51,18 +37,18 @@ export function CategoryDonut({
   const activeItem = items.find((item) => item.categoryId === activeId) ?? null;
 
   const size = 200;
-  const strokeWidth = 28;
+  const strokeWidth = 24;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
 
   if (items.length === 0 || totalExpense <= 0) {
     return (
       <div className="flex flex-col items-center justify-center py-8 text-center">
-        <div className="relative flex h-40 w-40 items-center justify-center rounded-full border-[18px] border-surface-muted">
-          <span className="text-xs font-medium text-muted">Belum ada data</span>
+        <div className="relative flex h-40 w-40 items-center justify-center rounded-full border-[16px] border-surface-muted">
+          <span className="text-xs text-muted">Belum ada data</span>
         </div>
         <p className="mt-3 text-sm text-muted">
-          Belum ada pengeluaran pada periode ini.
+          Belum ada pengeluaran pada periode ini
         </p>
       </div>
     );
@@ -91,7 +77,7 @@ export function CategoryDonut({
   }, []);
 
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-between">
       <div className="relative flex shrink-0 items-center justify-center">
         <svg
           width={size}
@@ -120,12 +106,12 @@ export function CategoryDonut({
                 cy={size / 2}
                 r={radius}
                 fill="none"
-                stroke={item.color || "#10b981"}
-                strokeWidth={isActive ? strokeWidth + 5 : strokeWidth}
+                stroke={item.color || "#0f766e"}
+                strokeWidth={isActive ? strokeWidth + 4 : strokeWidth}
                 strokeDasharray={`${dashLength} ${circumference}`}
                 strokeDashoffset={dashOffset}
                 strokeLinecap="butt"
-                className={`cursor-pointer transition-all duration-200 ${
+                className={`cursor-pointer transition-opacity duration-150 ${
                   isDimmed ? "opacity-35" : "opacity-100"
                 }`}
                 onMouseEnter={() => setHoveredId(item.categoryId)}
@@ -137,23 +123,21 @@ export function CategoryDonut({
         </svg>
 
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-muted">
-            {activeItem ? activeItem.categoryName : "Total Keluar"}
+          <span className="text-xs text-muted">
+            {activeItem ? activeItem.categoryName : "Total keluar"}
           </span>
-          <span className="mt-0.5 text-base font-bold tracking-tight text-foreground">
-            {activeItem
-              ? formatCompactIDR(activeItem.total)
-              : formatCompactIDR(totalExpense)}
+          <span className="mt-1 font-mono text-sm font-medium tabular-nums text-foreground">
+            {activeItem ? formatIDR(activeItem.total) : formatIDR(totalExpense)}
           </span>
           {activeItem ? (
-            <span className="mt-0.5 text-xs font-medium text-muted">
+            <span className="mt-0.5 font-mono text-xs tabular-nums text-muted">
               {activeItem.percentage.toFixed(1).replace(".", ",")}%
             </span>
           ) : null}
         </div>
       </div>
 
-      <div className="grid w-full grid-cols-1 gap-2 sm:max-w-[260px]">
+      <div className="grid w-full grid-cols-1 gap-1 sm:max-w-[260px]">
         {items.slice(0, 6).map((item) => {
           const isActive = activeId === item.categoryId;
           return (
@@ -163,22 +147,22 @@ export function CategoryDonut({
               onMouseEnter={() => setHoveredId(item.categoryId)}
               onMouseLeave={() => setHoveredId(null)}
               onClick={() => onSelectCategory?.(item.categoryId)}
-              className={`flex items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-sm transition-colors ${
+              className={`flex h-9 cursor-pointer items-center justify-between rounded-lg px-2 text-left text-sm transition-colors ${
                 isActive
-                  ? "bg-surface-muted ring-1 ring-border"
+                  ? "bg-surface-muted text-foreground"
                   : "hover:bg-surface-muted/60"
               }`}
             >
               <span className="flex min-w-0 items-center gap-2">
                 <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: item.color || "#10b981" }}
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: item.color || "#0f766e" }}
                 />
-                <span className="truncate font-medium text-foreground">
+                <span className="truncate text-foreground">
                   {item.categoryName}
                 </span>
               </span>
-              <span className="ml-3 shrink-0 tabular-nums text-xs font-semibold text-muted">
+              <span className="ml-2 shrink-0 font-mono text-xs tabular-nums text-muted">
                 {formatIDR(item.total)}
               </span>
             </button>

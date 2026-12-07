@@ -187,37 +187,37 @@ export default function PengaturanPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-4 md:p-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[var(--foreground)]">
+    <div className="space-y-6">
+      <div className="flip-divider pb-4">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">
           Pengaturan
         </h1>
-        <p className="text-sm text-[var(--muted)]">
-          Kelola kategori, tampilan, cadangan data, dan akunmu.
+        <p className="mt-1 text-sm text-muted">
+          Kategori, tampilan, cadangan data, dan akun
         </p>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-400">
+        <div className="rounded-xl border-2 border-coral/40 bg-coral/10 px-4 py-3 text-sm font-medium text-coral-dark dark:text-coral-light">
           {error}
         </div>
       )}
 
       {/* Kelola Kategori */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="flip-card p-6">
+        <div className="flip-divider mb-4 flex flex-wrap items-center justify-between gap-3 pb-3">
           <div>
-            <h2 className="text-base font-semibold text-[var(--foreground)]">
-              Kelola Kategori
+            <h2 className="text-base font-bold text-foreground">
+              Kelola kategori
             </h2>
-            <p className="text-xs text-[var(--muted)]">
-              Tambah atau ubah kategori transaksi kustom.
+            <p className="text-xs text-muted">
+              Tambah atau ubah kategori transaksi kustom
             </p>
           </div>
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 py-2 text-xs font-medium text-white hover:opacity-90"
+            className="flip-btn-gold inline-flex h-9 cursor-pointer items-center gap-2 px-4 text-xs"
           >
             <Plus className="h-4 w-4" />
             Tambah Kategori
