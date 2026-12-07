@@ -44,7 +44,7 @@ export default function DompetPage() {
   );
   const [formName, setFormName] = useState("");
   const [formType, setFormType] = useState<WalletType>("bank");
-  const [formInitialBalance, setFormInitialBalance] = useState("0");
+  const [formInitialBalance, setFormInitialBalance] = useState("");
   const [formIcon, setFormIcon] = useState("wallet");
   const [formColor, setFormColor] = useState(COLOR_SWATCHES[0]);
   const [savingWallet, setSavingWallet] = useState(false);
@@ -100,7 +100,7 @@ export default function DompetPage() {
     setEditingWallet(null);
     setFormName("");
     setFormType("bank");
-    setFormInitialBalance("0");
+    setFormInitialBalance("");
     setFormIcon("wallet");
     setFormColor(COLOR_SWATCHES[0]);
     setWalletModalOpen(true);
@@ -444,7 +444,7 @@ export default function DompetPage() {
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="Contoh: BCA, GoPay, Dompet Tunai"
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                  className="flip-input h-11 w-full px-3.5 text-sm"
                 />
               </div>
 
@@ -456,7 +456,7 @@ export default function DompetPage() {
                   <select
                     value={formType}
                     onChange={(e) => setFormType(e.target.value as WalletType)}
-                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                    className="flip-input h-11 w-full px-3.5 text-sm"
                   >
                     <option value="cash">Tunai</option>
                     <option value="bank">Bank</option>

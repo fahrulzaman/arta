@@ -1,4 +1,4 @@
-const CACHE_NAME = "arta-shell-v1";
+const CACHE_NAME = "arta-shell-v2";
 const PRECACHE_URLS = [
   "/offline.html",
   "/icons/icon-192.png",
@@ -46,9 +46,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  const isLocalhost =
+    url.hostname === "localhost" || url.hostname === "127.0.0.1";
+
   if (
     url.pathname.startsWith("/icons/") ||
-    url.pathname.startsWith("/_next/static/")
+    (!isLocalhost && url.pathname.startsWith("/_next/static/"))
   ) {
     event.respondWith(
       caches.match(request).then(
