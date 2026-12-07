@@ -12,10 +12,13 @@ import {
   X,
 } from "lucide-react";
 import { getIconComponent } from "@/components/icon-map";
+import { RupiahInput } from "@/components/rupiah-input";
 import {
   formatDateID,
   formatRupiah,
+  formatThousandsInput,
   getTodayDateString,
+  parseRupiahInput,
 } from "@/lib/format";
 import type {
   PeriodPreset,
@@ -206,7 +209,7 @@ function TransaksiContent() {
 
   const openEditModal = (tx: TransactionWithRelations) => {
     setEditingTx(tx);
-    setEditAmount(String(tx.amount));
+    setEditAmount(formatThousandsInput(tx.amount));
     setEditNote(tx.note);
     setEditDate(tx.date);
     setEditCategoryId(tx.categoryId ?? "");
@@ -217,7 +220,7 @@ function TransaksiContent() {
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingTx) return;
-    const parsedAmount = Number(editAmount);
+    const parsedAmount = parseRupiahInput(editAmount);
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) return;
 
     setSavingEdit(true);
@@ -574,13 +577,11 @@ function TransaksiContent() {
                 <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
                   Nominal (Rp)
                 </label>
-                <input
-                  type="number"
-                  min={1}
+                <RupiahInput
                   required
                   value={editAmount}
-                  onChange={(e) => setEditAmount(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                  onValueChange={setEditAmount}
+                  placeholder="25.000"
                 />
               </div>
 

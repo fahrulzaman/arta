@@ -11,11 +11,14 @@ import {
   X,
 } from "lucide-react";
 import { getIconComponent } from "@/components/icon-map";
+import { RupiahInput } from "@/components/rupiah-input";
 import { PlanNavTabs } from "@/components/plan-nav-tabs";
 import {
   formatMonthID,
   formatRupiah,
+  formatThousandsInput,
   getCurrentMonthString,
+  parseRupiahInput,
   shiftMonth,
 } from "@/lib/format";
 import type { BudgetStatusItem, MonthlyBudgetsResult } from "@/lib/types";
@@ -135,13 +138,13 @@ export default function BudgetPage() {
   const openEditModal = (item: BudgetStatusItem) => {
     setEditingBudget(item);
     setFormCategoryId(item.categoryId);
-    setFormLimit(String(item.limitAmount));
+    setFormLimit(formatThousandsInput(item.limitAmount));
     setModalOpen(true);
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    const limitAmount = Number(formLimit);
+    const limitAmount = parseRupiahInput(formLimit);
     if (!Number.isFinite(limitAmount) || limitAmount <= 0) return;
 
     setSaving(true);
@@ -462,14 +465,11 @@ export default function BudgetPage() {
                 <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
                   Batas Budget (Rp)
                 </label>
-                <input
-                  type="number"
-                  min={1}
+                <RupiahInput
                   required
                   value={formLimit}
-                  onChange={(e) => setFormLimit(e.target.value)}
-                  placeholder="Contoh: 1500000"
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                  onValueChange={setFormLimit}
+                  placeholder="1.500.000"
                 />
               </div>
 

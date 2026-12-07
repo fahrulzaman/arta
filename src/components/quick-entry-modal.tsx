@@ -17,6 +17,7 @@ import {
 } from "@/lib/format";
 import { parseQuickInput } from "@/lib/quick-parser";
 import { getIconComponent } from "@/components/icon-map";
+import { RupiahInput } from "@/components/rupiah-input";
 
 interface QuickEntryModalProps {
   open: boolean;
@@ -517,13 +518,11 @@ function QuickEntryModalContent({
             <label className="mb-1.5 block text-xs font-semibold text-muted">
               Nominal (Rp)
             </label>
-            <input
-              type="text"
-              inputMode="numeric"
+            <RupiahInput
+              size="lg"
               value={amountInput}
-              onChange={(e) => setAmountInput(formatThousandsID(e.target.value))}
+              onValueChange={setAmountInput}
               placeholder="0"
-              className="flip-input w-full px-4 py-3 font-mono text-2xl font-bold tabular-nums"
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1.5">

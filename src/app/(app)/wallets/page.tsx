@@ -15,7 +15,12 @@ import {
   WALLET_ICON_OPTIONS,
   getIconComponent,
 } from "@/components/icon-map";
-import { formatRupiah } from "@/lib/format";
+import { RupiahInput } from "@/components/rupiah-input";
+import {
+  formatRupiah,
+  formatThousandsInput,
+  parseRupiahInput,
+} from "@/lib/format";
 import type { WalletWithBalance } from "@/lib/types";
 import type { WalletType } from "@/db/schema";
 
@@ -105,7 +110,9 @@ export default function DompetPage() {
     setEditingWallet(wallet);
     setFormName(wallet.name);
     setFormType(wallet.type);
-    setFormInitialBalance(String(wallet.initialBalance));
+    setFormInitialBalance(
+      formatThousandsInput(wallet.initialBalance, { allowNegative: true })
+    );
     setFormIcon(wallet.icon);
     setFormColor(wallet.color);
     setWalletModalOpen(true);
@@ -117,10 +124,15 @@ export default function DompetPage() {
     setSavingWallet(true);
     setError(null);
     try {
+      const parsedInitial = parseRupiahInput(formInitialBalance, {
+        allowNegative: true,
+      });
       const payload = {
         name: formName.trim(),
         type: formType,
-        initialBalance: Math.round(Number(formInitialBalance) || 0),
+        initialBalance: Number.isFinite(parsedInitial)
+          ? Math.round(parsedInitial)
+          : 0,
         icon: formIcon,
         color: formColor,
       };
@@ -161,13 +173,15 @@ export default function DompetPage() {
 
   const openReconcileModal = (wallet: WalletWithBalance) => {
     setReconcilingWallet(wallet);
-    setActualBalance(String(wallet.currentBalance));
+    setActualBalance(
+      formatThousandsInput(wallet.currentBalance, { allowNegative: true })
+    );
   };
 
   const handleReconcile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reconcilingWallet) return;
-    const parsed = Number(actualBalance);
+    const parsed = parseRupiahInput(actualBalance, { allowNegative: true });
     if (!Number.isFinite(parsed)) return;
 
     setReconciling(true);
@@ -190,7 +204,7 @@ export default function DompetPage() {
 
   const reconcileDiff = useMemo(() => {
     if (!reconcilingWallet) return 0;
-    const parsed = Number(actualBalance);
+    const parsed = parseRupiahInput(actualBalance, { allowNegative: true });
     if (!Number.isFinite(parsed)) return 0;
     return Math.round(parsed) - reconcilingWallet.currentBalance;
   }, [reconcilingWallet, actualBalance]);
@@ -455,11 +469,11 @@ export default function DompetPage() {
                   <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
                     Saldo Awal (Rp)
                   </label>
-                  <input
-                    type="number"
+                  <RupiahInput
+                    allowNegative
                     value={formInitialBalance}
-                    onChange={(e) => setFormInitialBalance(e.target.value)}
-                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                    onValueChange={setFormInitialBalance}
+                    placeholder="0"
                   />
                 </div>
               </div>
@@ -564,12 +578,12 @@ export default function DompetPage() {
                 <label className="mb-1 block text-xs font-medium text-[var(--muted)]">
                   Saldo Asli Sekarang (Rp)
                 </label>
-                <input
-                  type="number"
+                <RupiahInput
                   required
+                  allowNegative
                   value={actualBalance}
-                  onChange={(e) => setActualBalance(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]"
+                  onValueChange={setActualBalance}
+                  placeholder="0"
                 />
               </div>
 

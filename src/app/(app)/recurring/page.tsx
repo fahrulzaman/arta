@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { PlanNavTabs } from "@/components/plan-nav-tabs";
+import { RupiahInput } from "@/components/rupiah-input";
 import {
   formatRupiah,
   formatShortDateID,
@@ -850,22 +851,12 @@ function RecurringPageContent() {
                 <label className="mb-1.5 block text-xs font-semibold text-foreground-secondary">
                   Nominal bayar (Rp)
                 </label>
-                <div className="relative">
-                  <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 font-mono text-sm font-semibold text-muted">
-                    Rp
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    required
-                    value={payAmount}
-                    onChange={(e) =>
-                      setPayAmount(formatThousandsID(e.target.value))
-                    }
-                    placeholder="250.000"
-                    className="flip-input h-11 w-full pr-4 pl-10 font-mono text-sm font-semibold tabular-nums"
-                  />
-                </div>
+                <RupiahInput
+                  required
+                  value={payAmount}
+                  onValueChange={setPayAmount}
+                  placeholder="250.000"
+                />
               </div>
 
               <div>
@@ -970,22 +961,12 @@ function RecurringPageContent() {
                 <label className="mb-1.5 block text-xs font-semibold text-foreground-secondary">
                   Estimasi nominal (Rp)
                 </label>
-                <div className="relative">
-                  <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 font-mono text-sm font-semibold text-muted">
-                    Rp
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    required
-                    value={formAmount}
-                    onChange={(e) =>
-                      setFormAmount(formatThousandsID(e.target.value))
-                    }
-                    placeholder="250.000"
-                    className="flip-input h-11 w-full pr-4 pl-10 font-mono text-sm font-semibold tabular-nums"
-                  />
-                </div>
+                <RupiahInput
+                  required
+                  value={formAmount}
+                  onValueChange={setFormAmount}
+                  placeholder="250.000"
+                />
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
