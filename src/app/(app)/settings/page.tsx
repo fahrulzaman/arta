@@ -345,13 +345,12 @@ export default function PengaturanPage() {
                       className="flex h-14 items-center justify-between gap-3 px-4"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted">
-                          <Icon className="h-4 w-4 stroke-[1.5]" />
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+                          <Icon
+                            className="h-4 w-4 stroke-[1.5]"
+                            style={{ color: cat.color }}
+                          />
                         </div>
-                        <span
-                          className="h-2 w-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: cat.color }}
-                        />
                         <span className="truncate text-sm font-medium text-foreground">
                           {cat.name}
                         </span>
@@ -490,7 +489,14 @@ export default function PengaturanPage() {
                             : "border-border text-foreground hover:bg-surface-muted"
                         }`}
                       >
-                        <Icon className="h-4 w-4 stroke-[1.5]" />
+                        <Icon
+                          className="h-4 w-4 stroke-[1.5]"
+                          style={
+                            formIcon === opt.value
+                              ? { color: formColor }
+                              : undefined
+                          }
+                        />
                         {opt.label}
                       </button>
                     );

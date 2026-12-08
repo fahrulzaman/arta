@@ -590,24 +590,21 @@ function TransaksiContent() {
                       className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-surface-muted/60"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted"
-                        >
-                          <Icon className="h-4 w-4 stroke-[1.5]" />
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+                          <Icon
+                            className={`h-4 w-4 stroke-[1.5] ${
+                              tx.type === "transfer" ? "text-sky" : ""
+                            }`}
+                            style={
+                              tx.type === "transfer"
+                                ? undefined
+                                : { color: iconColor }
+                            }
+                          />
                         </div>
 
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span
-                              className={`h-2 w-2 shrink-0 rounded-full ${
-                                tx.type === "transfer" ? "bg-sky" : ""
-                              }`}
-                              style={
-                                tx.type === "transfer"
-                                  ? undefined
-                                  : { backgroundColor: iconColor }
-                              }
-                            />
                             <span className="truncate text-sm font-medium text-foreground">
                               {tx.type === "transfer"
                                 ? `${tx.walletName} → ${tx.toWalletName ?? "-"}`

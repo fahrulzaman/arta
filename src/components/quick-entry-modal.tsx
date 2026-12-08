@@ -17,6 +17,7 @@ import {
   getTodayDateString,
 } from "@/lib/format";
 import { parseQuickInput } from "@/lib/quick-parser";
+import { getIconComponent } from "@/components/icon-map";
 import { RupiahInput } from "@/components/rupiah-input";
 
 interface QuickEntryModalProps {
@@ -635,6 +636,7 @@ function QuickEntryModalContent({
                   <div className="flex flex-wrap gap-2">
                     {filteredCategories.map((c) => {
                       const selected = categoryId === c.id;
+                      const Icon = getIconComponent(c.icon);
                       return (
                         <button
                           key={c.id}
@@ -646,9 +648,9 @@ function QuickEntryModalContent({
                               : "border-border bg-surface text-foreground hover:border-primary/50 hover:bg-cream"
                           }`}
                         >
-                          <span
-                            className="h-2 w-2 shrink-0 rounded-full"
-                            style={{ backgroundColor: c.color }}
+                          <Icon
+                            className="h-4 w-4 shrink-0 stroke-[1.5]"
+                            style={{ color: c.color }}
                           />
                           <span className="truncate">{c.name}</span>
                         </button>

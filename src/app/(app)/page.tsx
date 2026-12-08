@@ -4,6 +4,7 @@ import { startTransition, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  ArrowLeftRight,
   ArrowUpRight,
   ChevronDown,
   Plus,
@@ -16,6 +17,7 @@ import {
   formatShortDateID,
   getTodayDateString,
 } from "@/lib/format";
+import { getIconComponent } from "@/components/icon-map";
 import { DailyTrendBars } from "@/components/charts/daily-trend-bars";
 
 const PERIOD_OPTIONS: Array<{ value: PeriodPreset; label: string }> = [
@@ -399,19 +401,27 @@ export default function DashboardPage() {
                   {data.recentTransactions.map((tx) => {
                     const isIncome = tx.type === "income";
                     const isTransfer = tx.type === "transfer";
+                    const Icon = isTransfer
+                      ? ArrowLeftRight
+                      : getIconComponent(tx.categoryIcon);
                     return (
                       <div
                         key={tx.id}
                         className="flex h-14 items-center justify-between gap-3"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <span
-                            className="h-2.5 w-2.5 shrink-0 rounded-full"
-                            style={{
-                              backgroundColor:
-                                tx.categoryColor ?? tx.walletColor ?? "#2ba8a2",
-                            }}
-                          />
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+                            <Icon
+                              className={`h-4 w-4 stroke-[1.5] ${
+                                isTransfer ? "text-sky" : ""
+                              }`}
+                              style={
+                                isTransfer
+                                  ? undefined
+                                  : { color: tx.categoryColor ?? "#64748b" }
+                              }
+                            />
+                          </div>
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium text-foreground">
                               {isTransfer
@@ -487,7 +497,9 @@ export default function DashboardPage() {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {data.categoryBreakdown.slice(0, 7).map((item) => (
+                    {data.categoryBreakdown.slice(0, 7).map((item) => {
+                      const Icon = getIconComponent(item.categoryIcon);
+                      return (
                       <button
                         key={item.categoryId ?? item.categoryName}
                         type="button"
@@ -496,9 +508,9 @@ export default function DashboardPage() {
                       >
                         <div className="flex items-center justify-between gap-3 text-sm">
                           <span className="flex min-w-0 items-center gap-2">
-                            <span
-                              className="h-2.5 w-2.5 shrink-0 rounded-full"
-                              style={{ backgroundColor: item.categoryColor }}
+                            <Icon
+                              className="h-4 w-4 shrink-0 stroke-[1.5]"
+                              style={{ color: item.categoryColor }}
                             />
                             <span className="truncate font-medium text-foreground">
                               {item.categoryName}
@@ -523,7 +535,8 @@ export default function DashboardPage() {
                           </span>
                         </div>
                       </button>
-                    ))}
+                      );
+                    })}
                   </div>
                 )
               ) : (

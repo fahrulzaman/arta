@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { ActionMenu } from "@/components/action-menu";
+import { getIconComponent } from "@/components/icon-map";
 import { PlanNavTabs } from "@/components/plan-nav-tabs";
 import { RupiahInput } from "@/components/rupiah-input";
 import {
@@ -659,17 +660,20 @@ function RecurringPageContent() {
                         />
                         {bill.walletName}
                       </span>
-                      {bill.categoryName && (
-                        <span className="inline-flex items-center gap-1.5">
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{
-                              backgroundColor: bill.categoryColor ?? "#2ba8a2",
-                            }}
-                          />
-                          {bill.categoryName}
-                        </span>
-                      )}
+                      {bill.categoryName && (() => {
+                        const CategoryIcon = getIconComponent(bill.categoryIcon);
+                        return (
+                          <span className="inline-flex items-center gap-1.5">
+                            <CategoryIcon
+                              className="h-4 w-4 shrink-0 stroke-[1.5]"
+                              style={{
+                                color: bill.categoryColor ?? "#2ba8a2",
+                              }}
+                            />
+                            {bill.categoryName}
+                          </span>
+                        );
+                      })()}
                       {bill.note && (
                         <span className="truncate text-muted">
                           — {bill.note}

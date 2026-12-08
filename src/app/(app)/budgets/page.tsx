@@ -383,19 +383,16 @@ export default function BudgetPage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted">
-                      <Icon className="h-4 w-4 stroke-[1.5]" />
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+                      <Icon
+                        className="h-4 w-4 stroke-[1.5]"
+                        style={{ color: item.categoryColor }}
+                      />
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="h-2 w-2 rounded-full"
-                          style={{ backgroundColor: item.categoryColor }}
-                        />
-                        <h3 className="text-sm font-medium text-foreground">
-                          {item.categoryName}
-                        </h3>
-                      </div>
+                      <h3 className="text-sm font-medium text-foreground">
+                        {item.categoryName}
+                      </h3>
                       <p className="mt-0.5 font-mono text-xs tabular-nums text-muted">
                         {formatRupiah(item.spentAmount)} /{" "}
                         {formatRupiah(item.limitAmount)}
