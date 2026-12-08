@@ -119,7 +119,7 @@ function getStatusBadge(status: RecurringDueStatus, daysUntilDue: number) {
 function RecurringPageSkeleton() {
   return (
     <div className="space-y-6">
-      <div className="h-10 w-64 rounded-lg bg-surface-muted/70" />
+      <div className="h-10 w-64 rounded-lg bg-surface-muted/70 md:hidden" />
       <div className="h-16 rounded-xl bg-surface-muted/70" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[1, 2, 3].map((i) => (
