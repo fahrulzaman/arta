@@ -28,7 +28,7 @@ const PERIOD_OPTIONS: Array<{ value: PeriodPreset; label: string }> = [
   { value: "custom", label: "Custom" },
 ];
 
-type AnalyticsTab = "categories" | "trend";
+type AnalyticsTab = "categories" | "trend" | "top";
 
 // expenseChangePct already arrives rounded (see getDashboardSummary), so this
 // only formats the sign without rounding again.
@@ -646,7 +646,7 @@ export default function DashboardPage() {
               )}
             </div>
 
-            {/* Analitik: Kategori (default) | Tren */}
+            {/* Analitik: Kategori (default) | Tren | Terbesar */}
             <div className="flip-card p-6 lg:col-span-5">
               <div className="flip-divider mb-4 flex flex-wrap items-center justify-between gap-2 pb-3">
                 <h2 className="text-base font-semibold text-foreground">
@@ -661,6 +661,7 @@ export default function DashboardPage() {
                     [
                       { key: "categories" as const, label: "Kategori" },
                       { key: "trend" as const, label: "Tren" },
+                      { key: "top" as const, label: "Terbesar" },
                     ] satisfies Array<{ key: AnalyticsTab; label: string }>
                   ).map((tab) => {
                     const active = analyticsTab === tab.key;
@@ -733,8 +734,47 @@ export default function DashboardPage() {
                     })}
                   </div>
                 )
+              ) : analyticsTab === "trend" ? (
+                <DailyTrendBars
+                  points={data.dailyTrend}
+                  averageExpense={data.dailyBurnRate}
+                />
+              ) : data.topExpenses.length === 0 ? (
+                <div className="flex h-64 items-center justify-center text-sm text-muted">
+                  Belum ada pengeluaran
+                </div>
               ) : (
-                <DailyTrendBars points={data.dailyTrend} />
+                <div className="divide-y divide-border">
+                  {data.topExpenses.map((tx) => {
+                    const Icon = getIconComponent(tx.categoryIcon);
+                    return (
+                      <div
+                        key={tx.id}
+                        className="flex h-14 items-center justify-between gap-3"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+                            <Icon
+                              className="h-4 w-4 stroke-[1.5]"
+                              style={{ color: tx.categoryColor ?? "#64748b" }}
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-foreground">
+                              {tx.note || tx.categoryName || "Pengeluaran"}
+                            </p>
+                            <p className="truncate text-xs text-muted">
+                              {tx.walletName} · {formatShortDateID(tx.date)}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="shrink-0 font-mono text-sm font-semibold tabular-nums text-coral-dark dark:text-coral-light">
+                          -{formatRupiah(tx.amount)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
             </div>
           </section>
