@@ -36,7 +36,6 @@ const DESKTOP_NAV_ITEMS = [
   { href: "/budgets", label: "Budget", icon: PieChart },
   { href: "/recurring", label: "Tagihan", icon: CalendarClock },
   { href: "/wallets", label: "Dompet", icon: Wallet },
-  { href: "/settings", label: "Pengaturan", icon: Settings },
 ] as const;
 
 export function AppShell({
@@ -178,7 +177,12 @@ export function AppShell({
         <div className="border-t border-dashed border-border p-3">
           <Link
             href="/settings"
-            className="flex cursor-pointer items-center gap-3 rounded-xl p-2 transition-colors hover:bg-surface"
+            aria-label="Buka pengaturan"
+            className={`flex cursor-pointer items-center gap-3 rounded-xl border p-2 transition-colors ${
+              isActive("/settings")
+                ? "border-border bg-surface shadow-[var(--shadow-control)]"
+                : "border-transparent hover:bg-surface/70"
+            }`}
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-cream text-xs font-semibold text-primary-dark dark:text-primary">
               {initials || "AR"}
@@ -189,6 +193,11 @@ export function AppShell({
               </p>
               <p className="truncate text-xs text-muted">{user.email}</p>
             </div>
+            <Settings
+              className={`h-4 w-4 shrink-0 stroke-[1.5] ${
+                isActive("/settings") ? "text-primary" : "text-muted"
+              }`}
+            />
           </Link>
         </div>
       </aside>
@@ -263,9 +272,9 @@ export function AppShell({
           </div>
           <MobileNavItem
             href="/budgets"
-            label="Budget"
+            label="Rencana"
             icon={PieChart}
-            active={isActive("/budgets")}
+            active={isActive("/budgets") || isActive("/recurring")}
           />
           <MobileNavItem
             href="/wallets"

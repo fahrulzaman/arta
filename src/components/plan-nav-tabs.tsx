@@ -17,7 +17,7 @@ const TABS = [
   {
     key: "recurring" as const,
     href: "/recurring",
-    label: "Tagihan rutin",
+    label: "Tagihan",
     icon: CalendarClock,
   },
 ];
