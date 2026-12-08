@@ -8,9 +8,11 @@ import {
   Download,
   Pencil,
   Search,
+  SlidersHorizontal,
   Trash2,
   X,
 } from "lucide-react";
+import { ActionMenu } from "@/components/action-menu";
 import { getIconComponent } from "@/components/icon-map";
 import { RupiahInput } from "@/components/rupiah-input";
 import {
@@ -38,7 +40,7 @@ interface CategoryOption {
 
 const PERIOD_OPTIONS: Array<{ value: PeriodPreset; label: string }> = [
   { value: "this_month", label: "Bulan ini" },
-  { value: "since_last_income", label: "Sejak pemasukan terakhir" },
+  { value: "since_last_income", label: "Sejak gajian" },
   { value: "last_30_days", label: "30 hari" },
   { value: "last_7_days", label: "7 hari" },
   { value: "last_month", label: "Bulan lalu" },
@@ -96,6 +98,15 @@ function TransaksiContent() {
   });
   const [from, setFrom] = useState(() => searchParams.get("from") ?? "");
   const [to, setTo] = useState(() => searchParams.get("to") ?? "");
+  const [filterOpen, setFilterOpen] = useState(
+    () =>
+      Boolean(
+        searchParams.get("walletId") ||
+          searchParams.get("categoryId") ||
+          searchParams.get("from") ||
+          searchParams.get("to")
+      )
+  );
 
   const [transactions, setTransactions] = useState<TransactionWithRelations[]>([]);
   const [wallets, setWallets] = useState<WalletWithBalance[]>([]);
@@ -266,6 +277,40 @@ function TransaksiContent() {
 
   const exportUrl = `/api/export?format=csv&${buildQueryString()}`;
 
+  const advancedFilterCount =
+    (type ? 1 : 0) + (walletId ? 1 : 0) + (categoryId ? 1 : 0);
+
+  const resultSummary = useMemo(() => {
+    let income = 0;
+    let expense = 0;
+    for (const tx of transactions) {
+      if (tx.type === "income") income += tx.amount;
+      else if (tx.type === "expense") expense += tx.amount;
+    }
+    return { count: transactions.length, income, expense };
+  }, [transactions]);
+
+  const resetFilters = () => {
+    setType("");
+    setWalletId("");
+    setCategoryId("");
+  };
+
+  const recordAgain = (tx: TransactionWithRelations) => {
+    window.dispatchEvent(
+      new CustomEvent("arta:open-quick-entry", {
+        detail: {
+          type: tx.type,
+          amount: tx.amount,
+          walletId: tx.walletId,
+          toWalletId: tx.toWalletId ?? undefined,
+          categoryId: tx.categoryId ?? undefined,
+          note: tx.note,
+        },
+      })
+    );
+  };
+
   return (
     <div className="space-y-6">
       <div className="flip-divider flex flex-wrap items-end justify-between gap-4 pb-4">
@@ -287,70 +332,25 @@ function TransaksiContent() {
         </a>
       </div>
 
-      {/* Filter Bar */}
+      {/* Filter Bar: 1 baris + panel collapsible */}
       <div className="flip-card space-y-3 p-4">
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 stroke-[1.5] text-muted" />
-          <input
-            type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Cari transaksi"
-            className="flip-input h-10 w-full py-2 pr-4 pl-10 text-sm"
-          />
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {TYPE_OPTIONS.map((opt) => (
-            <button
-              key={opt.value || "all"}
-              type="button"
-              onClick={() => setType(opt.value)}
-              className={`h-9 cursor-pointer rounded-lg px-3 text-xs font-medium transition-colors ${
-                type === opt.value
-                  ? "bg-primary-dark text-white dark:bg-primary dark:text-[#0e1c1c]"
-                  : "border border-border bg-surface text-foreground-secondary hover:border-primary/50 hover:bg-primary-bg"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <select
-            value={walletId}
-            onChange={(e) => setWalletId(e.target.value)}
-            aria-label="Filter dompet"
-            className="flip-input h-10 px-3 text-sm"
-          >
-            <option value="">Semua dompet</option>
-            {wallets.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            aria-label="Filter kategori"
-            className="flip-input h-10 px-3 text-sm"
-          >
-            <option value="">Semua kategori</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[160px] flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 stroke-[1.5] text-muted" />
+            <input
+              type="text"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Cari transaksi"
+              className="flip-input h-10 w-full py-2 pr-4 pl-10 text-sm"
+            />
+          </div>
 
           <select
             value={preset}
             onChange={(e) => setPreset(e.target.value as PeriodPreset)}
             aria-label="Filter periode"
-            className="flip-input h-10 px-3 text-sm"
+            className="flip-input h-10 shrink-0 px-3 text-sm"
           >
             {PERIOD_OPTIONS.map((p) => (
               <option key={p.value} value={p.value}>
@@ -358,9 +358,28 @@ function TransaksiContent() {
               </option>
             ))}
           </select>
+
+          <button
+            type="button"
+            onClick={() => setFilterOpen((prev) => !prev)}
+            aria-expanded={filterOpen}
+            className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors ${
+              filterOpen || advancedFilterCount > 0
+                ? "border-primary/50 bg-primary-bg text-primary-dark dark:text-primary"
+                : "border-border bg-surface text-foreground-secondary hover:border-primary/50 hover:bg-primary-bg"
+            }`}
+          >
+            <SlidersHorizontal className="h-4 w-4 stroke-[1.5]" />
+            Filter
+            {advancedFilterCount > 0 ? (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-dark px-1 font-mono text-xs tabular-nums text-white dark:bg-primary dark:text-[#0e1c1c]">
+                {advancedFilterCount}
+              </span>
+            ) : null}
+          </button>
         </div>
 
-        {preset === "custom" && (
+        {preset === "custom" ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1.5 block text-xs font-medium text-foreground-secondary">
@@ -385,8 +404,117 @@ function TransaksiContent() {
               />
             </div>
           </div>
-        )}
+        ) : null}
+
+        {filterOpen ? (
+          <div className="space-y-3 rounded-xl border border-dashed border-border p-3">
+            <div className="flex flex-wrap gap-2">
+              {TYPE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value || "all"}
+                  type="button"
+                  onClick={() => setType(opt.value)}
+                  className={`h-9 cursor-pointer rounded-lg px-3 text-xs font-medium transition-colors ${
+                    type === opt.value
+                      ? "bg-primary-dark text-white dark:bg-primary dark:text-[#0e1c1c]"
+                      : "border border-border bg-surface text-foreground-secondary hover:border-primary/50 hover:bg-primary-bg"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <select
+                value={walletId}
+                onChange={(e) => setWalletId(e.target.value)}
+                aria-label="Filter dompet"
+                className="flip-input h-10 px-3 text-sm"
+              >
+                <option value="">Semua dompet</option>
+                {wallets.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                aria-label="Filter kategori"
+                className="flip-input h-10 px-3 text-sm"
+              >
+                <option value="">Semua kategori</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {advancedFilterCount > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="cursor-pointer text-xs font-medium text-primary-dark hover:underline dark:text-primary"
+                >
+                  Reset filter
+                </button>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {advancedFilterCount > 0 ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {type ? (
+              <FilterChip
+                label={TYPE_OPTIONS.find((o) => o.value === type)?.label ?? type}
+                onClear={() => setType("")}
+              />
+            ) : null}
+            {walletId ? (
+              <FilterChip
+                label={wallets.find((w) => w.id === walletId)?.name ?? "Dompet"}
+                onClear={() => setWalletId("")}
+              />
+            ) : null}
+            {categoryId ? (
+              <FilterChip
+                label={
+                  categories.find((c) => c.id === categoryId)?.name ?? "Kategori"
+                }
+                onClear={() => setCategoryId("")}
+              />
+            ) : null}
+          </div>
+        ) : null}
       </div>
+
+      {/* Ringkasan hasil filter */}
+      <p className="font-mono text-xs tabular-nums text-muted">
+        {resultSummary.count} transaksi
+        {resultSummary.income > 0 ? (
+          <>
+            {" · Masuk "}
+            <span className="text-positive">
+              +{formatRupiah(resultSummary.income)}
+            </span>
+          </>
+        ) : null}
+        {resultSummary.expense > 0 ? (
+          <>
+            {" · Keluar "}
+            <span className="text-coral-dark dark:text-coral-light">
+              -{formatRupiah(resultSummary.expense)}
+            </span>
+          </>
+        ) : null}
+      </p>
 
       {error && (
         <div className="rounded-xl border border-coral/35 bg-coral/10 px-4 py-3 text-sm font-medium text-coral-dark dark:text-coral-light">
@@ -447,7 +575,19 @@ function TransaksiContent() {
                   return (
                     <div
                       key={tx.id}
-                      className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-surface-muted/60"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => openEditModal(tx)}
+                      onKeyDown={(e) => {
+                        if (
+                          e.target === e.currentTarget &&
+                          (e.key === "Enter" || e.key === " ")
+                        ) {
+                          e.preventDefault();
+                          openEditModal(tx);
+                        }
+                      }}
+                      className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-surface-muted/60"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div
@@ -507,50 +647,31 @@ function TransaksiContent() {
                           {formatRupiah(tx.amount)}
                         </span>
 
-                        <div className="flex items-center gap-1">
-                          {!tx.isAdjustment ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                window.dispatchEvent(
-                                  new CustomEvent("arta:open-quick-entry", {
-                                    detail: {
-                                      type: tx.type,
-                                      amount: tx.amount,
-                                      walletId: tx.walletId,
-                                      toWalletId: tx.toWalletId ?? undefined,
-                                      categoryId: tx.categoryId ?? undefined,
-                                      note: tx.note,
-                                    },
-                                  })
-                                );
-                              }}
-                              title="Catat lagi"
-                              aria-label="Catat lagi"
-                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
-                            >
-                              <Copy className="h-4 w-4 stroke-[1.5]" />
-                            </button>
-                          ) : null}
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(tx)}
-                            title="Edit transaksi"
-                            aria-label="Edit transaksi"
-                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
-                          >
-                            <Pencil className="h-4 w-4 stroke-[1.5]" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeletingTx(tx)}
-                            title="Hapus transaksi"
-                            aria-label="Hapus transaksi"
-                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-coral/10 hover:text-coral-dark dark:hover:text-coral-light"
-                          >
-                            <Trash2 className="h-4 w-4 stroke-[1.5]" />
-                          </button>
-                        </div>
+                        <ActionMenu
+                          label="Aksi transaksi"
+                          items={[
+                            {
+                              label: "Ubah",
+                              icon: Pencil,
+                              onSelect: () => openEditModal(tx),
+                            },
+                            ...(!tx.isAdjustment
+                              ? [
+                                  {
+                                    label: "Catat lagi",
+                                    icon: Copy,
+                                    onSelect: () => recordAgain(tx),
+                                  },
+                                ]
+                              : []),
+                            {
+                              label: "Hapus",
+                              icon: Trash2,
+                              danger: true,
+                              onSelect: () => setDeletingTx(tx),
+                            },
+                          ]}
+                        />
                       </div>
                     </div>
                   );
@@ -745,6 +866,28 @@ function TransaksiContent() {
         </div>
       )}
     </div>
+  );
+}
+
+function FilterChip({
+  label,
+  onClear,
+}: {
+  label: string;
+  onClear: () => void;
+}) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary-bg px-2 py-1 text-xs font-medium text-primary-dark dark:text-primary">
+      {label}
+      <button
+        type="button"
+        onClick={onClear}
+        aria-label={`Hapus filter ${label}`}
+        className="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full hover:bg-primary/20"
+      >
+        <X className="h-3 w-3 stroke-[2]" />
+      </button>
+    </span>
   );
 }
 

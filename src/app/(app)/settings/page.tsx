@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  ChevronDown,
   Download,
   FileJson,
   LogOut,
@@ -15,6 +16,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { ActionMenu } from "@/components/action-menu";
 import {
   CATEGORY_ICON_OPTIONS,
   COLOR_SWATCHES,
@@ -53,6 +55,7 @@ export default function PengaturanPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
 
   // Category Modal
   const [modalOpen, setModalOpen] = useState(false);
@@ -204,108 +207,39 @@ export default function PengaturanPage() {
         </div>
       )}
 
-      {/* Kelola kategori */}
+      {/* 1. Akun */}
       <section className="flip-card p-6">
-        <div className="flip-divider mb-4 flex flex-wrap items-center justify-between gap-3 pb-3">
-          <div>
-            <h2 className="text-base font-semibold text-foreground">
-              Kelola kategori
-            </h2>
-            <p className="text-xs text-muted">
-              Tambah atau ubah kategori transaksi kustom
-            </p>
+        <div className="flip-divider mb-4 pb-3">
+          <h2 className="text-base font-semibold text-foreground">Akun</h2>
+          <p className="text-xs text-muted">Masuk sebagai pengguna berikut</p>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-surface-muted text-foreground">
+              <User className="h-4 w-4 stroke-[1.5]" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-foreground">
+                {user?.name ?? "Pengguna Arta"}
+              </p>
+              <p className="text-xs text-muted">{user?.email ?? "-"}</p>
+            </div>
           </div>
+
           <button
             type="button"
-            onClick={openAddModal}
-            className="flip-btn-gold inline-flex h-9 cursor-pointer items-center gap-2 px-4 text-xs"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border border-coral/35 bg-coral/10 px-4 text-sm font-medium text-coral-dark transition-colors hover:bg-coral/15 disabled:cursor-not-allowed disabled:opacity-50 dark:text-coral-light"
           >
-            <Plus className="h-4 w-4 stroke-[1.5]" />
-            Tambah kategori
+            <LogOut className="h-4 w-4 stroke-[1.5]" />
+            Keluar
           </button>
-        </div>
-
-        <div className="flex gap-2">
-          {(
-            [
-              { value: "expense", label: "Pengeluaran" },
-              { value: "income", label: "Pemasukan" },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.value}
-              type="button"
-              onClick={() => setActiveTab(tab.value)}
-              className={`h-9 cursor-pointer rounded-lg px-4 text-xs font-medium transition-colors ${
-                activeTab === tab.value
-                  ? "bg-primary-dark text-white dark:bg-primary dark:text-[#0e1c1c]"
-                  : "border border-border bg-surface text-foreground-secondary hover:bg-primary-bg"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-4 divide-y divide-border rounded-xl border border-border">
-          {loading ? (
-            <div className="p-4 text-xs text-muted">Memuat kategori</div>
-          ) : filteredCategories.length === 0 ? (
-            <div className="p-4 text-xs text-muted">Belum ada kategori</div>
-          ) : (
-            filteredCategories.map((cat) => {
-              const Icon = getIconComponent(cat.icon);
-              return (
-                <div
-                  key={cat.id}
-                  className="flex h-14 items-center justify-between gap-3 px-4"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted">
-                      <Icon className="h-4 w-4 stroke-[1.5]" />
-                    </div>
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: cat.color }}
-                    />
-                    <span className="truncate text-sm font-medium text-foreground">
-                      {cat.name}
-                    </span>
-                    {cat.isSystem && (
-                      <span className="rounded-md bg-surface-muted px-2 py-0.5 text-xs font-medium text-muted">
-                        Sistem
-                      </span>
-                    )}
-                  </div>
-
-                  {!cat.isSystem && (
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(cat)}
-                        aria-label="Edit kategori"
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
-                      >
-                        <Pencil className="h-4 w-4 stroke-[1.5]" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeletingCat(cat)}
-                        aria-label="Hapus kategori"
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-coral/10 hover:text-coral-dark dark:hover:text-coral-light"
-                      >
-                        <Trash2 className="h-4 w-4 stroke-[1.5]" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              );
-            })
-          )}
         </div>
       </section>
 
-      {/* Tampilan */}
+      {/* 2. Tampilan */}
       <section className="flip-card p-6">
         <div className="flip-divider mb-4 pb-3">
           <h2 className="text-base font-semibold text-foreground">Tampilan</h2>
@@ -335,27 +269,134 @@ export default function PengaturanPage() {
         </div>
       </section>
 
-      {/* Aplikasi (PWA) */}
+      {/* 3. Kategori (accordion, tertutup default) */}
       <section className="flip-card p-6">
-        <div className="flip-divider mb-4 pb-3">
-          <h2 className="text-base font-semibold text-foreground">
-            Aplikasi (PWA)
-          </h2>
-          <p className="text-xs text-muted">
-            Pasang Arta di layar utama HP atau desktop untuk akses cepat
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setCategoriesOpen((prev) => !prev)}
+            aria-expanded={categoriesOpen}
+            className="flex min-w-0 cursor-pointer items-center gap-2 text-left"
+          >
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 stroke-[1.5] text-muted transition-transform ${
+                categoriesOpen ? "rotate-180" : ""
+              }`}
+            />
+            <span>
+              <span className="block text-base font-semibold text-foreground">
+                Kategori
+              </span>
+              <span className="block text-xs text-muted">
+                {categories.length > 0
+                  ? `${categories.length} kategori transaksi`
+                  : "Tambah atau ubah kategori transaksi kustom"}
+              </span>
+            </span>
+          </button>
+
+          {categoriesOpen ? (
+            <button
+              type="button"
+              onClick={openAddModal}
+              className="flip-btn-gold inline-flex h-9 cursor-pointer items-center gap-2 px-4 text-xs"
+            >
+              <Plus className="h-4 w-4 stroke-[1.5]" />
+              Tambah kategori
+            </button>
+          ) : null}
         </div>
-        <PwaInstallButton />
+
+        {categoriesOpen ? (
+          <div className="mt-4">
+            <div className="flex gap-2">
+              {(
+                [
+                  { value: "expense", label: "Pengeluaran" },
+                  { value: "income", label: "Pemasukan" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.value}
+                  type="button"
+                  onClick={() => setActiveTab(tab.value)}
+                  className={`h-9 cursor-pointer rounded-lg px-4 text-xs font-medium transition-colors ${
+                    activeTab === tab.value
+                      ? "bg-primary-dark text-white dark:bg-primary dark:text-[#0e1c1c]"
+                      : "border border-border bg-surface text-foreground-secondary hover:bg-primary-bg"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-4 divide-y divide-border rounded-xl border border-border">
+              {loading ? (
+                <div className="p-4 text-xs text-muted">Memuat kategori</div>
+              ) : filteredCategories.length === 0 ? (
+                <div className="p-4 text-xs text-muted">Belum ada kategori</div>
+              ) : (
+                filteredCategories.map((cat) => {
+                  const Icon = getIconComponent(cat.icon);
+                  return (
+                    <div
+                      key={cat.id}
+                      className="flex h-14 items-center justify-between gap-3 px-4"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted">
+                          <Icon className="h-4 w-4 stroke-[1.5]" />
+                        </div>
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: cat.color }}
+                        />
+                        <span className="truncate text-sm font-medium text-foreground">
+                          {cat.name}
+                        </span>
+                        {cat.isSystem && (
+                          <span className="rounded-md bg-surface-muted px-2 py-0.5 text-xs font-medium text-muted">
+                            Sistem
+                          </span>
+                        )}
+                      </div>
+
+                      {!cat.isSystem && (
+                        <ActionMenu
+                          label={`Aksi kategori ${cat.name}`}
+                          items={[
+                            {
+                              label: "Ubah",
+                              icon: Pencil,
+                              onSelect: () => openEditModal(cat),
+                            },
+                            {
+                              label: "Hapus",
+                              icon: Trash2,
+                              danger: true,
+                              onSelect: () => setDeletingCat(cat),
+                            },
+                          ]}
+                        />
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        ) : null}
       </section>
 
-      {/* Cadangan data */}
+      {/* 4. Data & aplikasi */}
       <section className="flip-card p-6">
         <div className="flip-divider mb-4 pb-3">
           <h2 className="text-base font-semibold text-foreground">
-            Cadangan data
+            Data &amp; aplikasi
           </h2>
           <p className="text-xs text-muted">
-            Unduh salinan data keuangan kapan saja
+            Ekspor data keuangan atau pasang Arta di layar utama
           </p>
         </div>
 
@@ -377,37 +418,19 @@ export default function PengaturanPage() {
             Cadangan JSON lengkap
           </a>
         </div>
-      </section>
 
-      {/* Akun */}
-      <section className="flip-card p-6">
-        <div className="flip-divider mb-4 pb-3">
-          <h2 className="text-base font-semibold text-foreground">Akun</h2>
-          <p className="text-xs text-muted">Masuk sebagai pengguna berikut</p>
-        </div>
+        <div className="my-4 border-t border-dashed border-border" />
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-surface-muted text-foreground">
-              <User className="h-4 w-4 stroke-[1.5]" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-foreground">
-                {user?.name ?? "Pengguna Arta"}
-              </p>
-              <p className="text-xs text-muted">{user?.email ?? "-"}</p>
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium text-foreground">
+              Pasang aplikasi
+            </p>
+            <p className="text-xs text-muted">
+              Akses cepat dari layar utama HP atau desktop
+            </p>
           </div>
-
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={loggingOut}
-            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border border-coral/35 bg-coral/10 px-4 text-sm font-medium text-coral-dark transition-colors hover:bg-coral/15 disabled:cursor-not-allowed disabled:opacity-50 dark:text-coral-light"
-          >
-            <LogOut className="h-4 w-4 stroke-[1.5]" />
-            Keluar
-          </button>
+          <PwaInstallButton />
         </div>
       </section>
 

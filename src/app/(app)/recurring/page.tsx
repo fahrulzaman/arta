@@ -22,6 +22,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { ActionMenu } from "@/components/action-menu";
 import { PlanNavTabs } from "@/components/plan-nav-tabs";
 import { RupiahInput } from "@/components/rupiah-input";
 import {
@@ -119,7 +120,7 @@ function getStatusBadge(status: RecurringDueStatus, daysUntilDue: number) {
 function RecurringPageSkeleton() {
   return (
     <div className="space-y-6">
-      <div className="h-10 w-64 rounded-lg bg-surface-muted/70" />
+      <div className="h-10 w-64 rounded-lg bg-surface-muted/70 md:hidden" />
       <div className="h-16 rounded-xl bg-surface-muted/70" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[1, 2, 3].map((i) => (
@@ -516,42 +517,46 @@ function RecurringPageContent() {
         </button>
       </div>
 
-      {/* 3 Flip7 Stat Cards */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="flip-card border-l-4 border-l-gold bg-cream/70 p-5 dark:bg-surface">
-          <p className="text-xs font-medium text-muted">
-            Estimasi beban bulanan
-          </p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
-            {formatRupiah(data?.monthlyFixedEstimate ?? 0)}
-          </p>
-          <p className="mt-2 text-xs text-muted">
-            Rata-rata biaya tetap per bulan
-          </p>
-        </div>
+      {/* Ringkasan tagihan (3 kolom) */}
+      <section className="flip-card border-l-4 border-l-gold p-6">
+        <dl className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-4 sm:divide-x sm:divide-dashed sm:divide-border">
+          <div className="min-w-0 sm:pr-4">
+            <dt className="text-xs font-medium text-muted">
+              Estimasi beban bulanan
+            </dt>
+            <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+              {formatRupiah(data?.monthlyFixedEstimate ?? 0)}
+            </dd>
+            <p className="mt-1 text-xs text-muted">
+              Rata-rata biaya tetap per bulan
+            </p>
+          </div>
 
-        <div className="flip-card border-l-4 border-l-coral p-5">
-          <p className="text-xs font-medium text-muted">Perlu dibayar segera</p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
-            {dueSoonTotal}{" "}
-            <span className="text-sm font-medium text-muted">tagihan</span>
-          </p>
-          <p className="mt-2 text-xs text-muted">
-            {data?.overdueCount ?? 0} terlambat · {data?.dueSoonCount ?? 0}{" "}
-            segera jatuh tempo
-          </p>
-        </div>
+          <div className="min-w-0 sm:px-4">
+            <dt className="text-xs font-medium text-muted">
+              Perlu dibayar segera
+            </dt>
+            <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+              {dueSoonTotal}{" "}
+              <span className="text-sm font-medium text-muted">tagihan</span>
+            </dd>
+            <p className="mt-1 text-xs text-muted">
+              {data?.overdueCount ?? 0} terlambat · {data?.dueSoonCount ?? 0}{" "}
+              segera
+            </p>
+          </div>
 
-        <div className="flip-card border-l-4 border-l-primary p-5">
-          <p className="text-xs font-medium text-muted">Tagihan aktif</p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
-            {data?.activeCount ?? 0}{" "}
-            <span className="text-sm font-medium text-muted">tagihan</span>
-          </p>
-          <p className="mt-2 text-xs text-muted">
-            {pausedBills.length} tagihan dijeda
-          </p>
-        </div>
+          <div className="min-w-0 sm:pl-4">
+            <dt className="text-xs font-medium text-muted">Tagihan aktif</dt>
+            <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+              {data?.activeCount ?? 0}{" "}
+              <span className="text-sm font-medium text-muted">tagihan</span>
+            </dd>
+            <p className="mt-1 text-xs text-muted">
+              {pausedBills.length} tagihan dijeda
+            </p>
+          </div>
+        </dl>
       </section>
 
       {notice && (
@@ -678,7 +683,7 @@ function RecurringPageContent() {
                       {formatRupiah(bill.amount)}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         disabled={isBusy}
@@ -686,52 +691,39 @@ function RecurringPageContent() {
                         className="flip-btn-teal inline-flex h-9 cursor-pointer items-center gap-1.5 px-4 text-xs disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <Check className="h-4 w-4 stroke-[1.5]" />
-                        Catat bayar
+                        Bayar
                       </button>
 
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleSkip(bill)}
-                        title="Lewati periode ini"
-                        className="flip-btn-secondary inline-flex h-9 cursor-pointer items-center gap-1 px-3 text-xs disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        <FastForward className="h-4 w-4 stroke-[1.5]" />
-                        Lewati
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => openEditModal(bill)}
-                        aria-label={`Edit ${bill.name}`}
-                        title="Edit"
-                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-primary hover:text-foreground disabled:opacity-50"
-                      >
-                        <Pencil className="h-4 w-4 stroke-[1.5]" />
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleToggleActive(bill)}
-                        aria-label={`Jeda ${bill.name}`}
-                        title="Jeda"
-                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-gold hover:text-gold-text disabled:opacity-50"
-                      >
-                        <Pause className="h-4 w-4 stroke-[1.5]" />
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => setDeletingBill(bill)}
-                        aria-label={`Hapus ${bill.name}`}
-                        title="Hapus"
-                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-coral hover:text-coral disabled:opacity-50"
-                      >
-                        <Trash2 className="h-4 w-4 stroke-[1.5]" />
-                      </button>
+                      <ActionMenu
+                        label={`Aksi ${bill.name}`}
+                        items={[
+                          {
+                            label: "Lewati periode ini",
+                            icon: FastForward,
+                            disabled: isBusy,
+                            onSelect: () => void handleSkip(bill),
+                          },
+                          {
+                            label: "Ubah",
+                            icon: Pencil,
+                            disabled: isBusy,
+                            onSelect: () => openEditModal(bill),
+                          },
+                          {
+                            label: "Jeda",
+                            icon: Pause,
+                            disabled: isBusy,
+                            onSelect: () => void handleToggleActive(bill),
+                          },
+                          {
+                            label: "Hapus",
+                            icon: Trash2,
+                            danger: true,
+                            disabled: isBusy,
+                            onSelect: () => setDeletingBill(bill),
+                          },
+                        ]}
+                      />
                     </div>
                   </div>
                 </div>
@@ -798,24 +790,24 @@ function RecurringPageContent() {
                         <Play className="h-4 w-4 stroke-[1.5]" />
                         Aktifkan
                       </button>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => openEditModal(bill)}
-                        aria-label={`Edit ${bill.name}`}
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-primary hover:text-foreground"
-                      >
-                        <Pencil className="h-4 w-4 stroke-[1.5]" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => setDeletingBill(bill)}
-                        aria-label={`Hapus ${bill.name}`}
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-coral hover:text-coral"
-                      >
-                        <Trash2 className="h-4 w-4 stroke-[1.5]" />
-                      </button>
+                      <ActionMenu
+                        label={`Aksi ${bill.name}`}
+                        items={[
+                          {
+                            label: "Ubah",
+                            icon: Pencil,
+                            disabled: isBusy,
+                            onSelect: () => openEditModal(bill),
+                          },
+                          {
+                            label: "Hapus",
+                            icon: Trash2,
+                            danger: true,
+                            disabled: isBusy,
+                            onSelect: () => setDeletingBill(bill),
+                          },
+                        ]}
+                      />
                     </div>
                   </div>
                 );

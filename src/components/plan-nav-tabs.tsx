@@ -17,7 +17,7 @@ const TABS = [
   {
     key: "recurring" as const,
     href: "/recurring",
-    label: "Tagihan rutin",
+    label: "Tagihan",
     icon: CalendarClock,
   },
 ];
@@ -26,7 +26,7 @@ export function PlanNavTabs({ active }: PlanNavTabsProps) {
   return (
     <nav
       aria-label="Navigasi perencanaan"
-      className="flex flex-wrap items-center gap-2"
+      className="flex flex-wrap items-center gap-2 md:hidden"
     >
       {TABS.map((tab) => {
         const Icon = tab.icon;
