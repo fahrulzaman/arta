@@ -7,9 +7,11 @@ import {
   ArrowLeftRight,
   Pencil,
   Plus,
+  PlusCircle,
   Scale,
   X,
 } from "lucide-react";
+import { ActionMenu } from "@/components/action-menu";
 import {
   COLOR_SWATCHES,
   WALLET_ICON_OPTIONS,
@@ -315,42 +317,43 @@ export default function DompetPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(wallet)}
-                      aria-label="Edit dompet"
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
-                    >
-                      <Pencil className="h-4 w-4 stroke-[1.5]" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleArchive(wallet)}
-                      aria-label="Arsipkan dompet"
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
-                    >
-                      <Archive className="h-4 w-4 stroke-[1.5]" />
-                    </button>
-                  </div>
+                  <ActionMenu
+                    label={`Aksi ${wallet.name}`}
+                    items={[
+                      {
+                        label: "Catat di dompet ini",
+                        icon: PlusCircle,
+                        onSelect: () =>
+                          window.dispatchEvent(
+                            new CustomEvent("arta:open-quick-entry", {
+                              detail: { walletId: wallet.id },
+                            })
+                          ),
+                      },
+                      {
+                        label: "Sesuaikan saldo",
+                        icon: Scale,
+                        onSelect: () => openReconcileModal(wallet),
+                      },
+                      {
+                        label: "Ubah dompet",
+                        icon: Pencil,
+                        onSelect: () => openEditModal(wallet),
+                      },
+                      {
+                        label: "Arsipkan",
+                        icon: Archive,
+                        onSelect: () => void handleToggleArchive(wallet),
+                      },
+                    ]}
+                  />
                 </div>
 
-                <div className="mt-5 flex items-end justify-between gap-3">
-                  <div>
-                    <p className="text-xs text-muted">Saldo saat ini</p>
-                    <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
-                      {formatRupiah(wallet.currentBalance)}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => openReconcileModal(wallet)}
-                    className="flip-btn-secondary inline-flex h-8 cursor-pointer items-center gap-2 px-3 text-xs"
-                  >
-                    <Scale className="h-4 w-4 stroke-[1.5]" />
-                    Sesuaikan saldo
-                  </button>
+                <div className="mt-5">
+                  <p className="text-xs text-muted">Saldo saat ini</p>
+                  <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
+                    {formatRupiah(wallet.currentBalance)}
+                  </p>
                 </div>
               </div>
             );
@@ -577,6 +580,12 @@ export default function DompetPage() {
             </div>
 
             <form onSubmit={handleReconcile} className="space-y-4">
+              <p className="text-xs text-muted">
+                Cocokkan saldo Arta dengan saldo asli di rekening/dompet. Isi
+                saldo asli di bawah — selisihnya akan otomatis dicatat sebagai
+                transaksi penyesuaian.
+              </p>
+
               <div className="rounded-xl border border-border bg-surface-muted p-3">
                 <p className="text-xs text-muted">
                   Saldo tercatat di Arta ({reconcilingWallet.name})
