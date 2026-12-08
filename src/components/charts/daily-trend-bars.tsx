@@ -10,6 +10,7 @@ export interface DailyTrendPoint {
 
 interface DailyTrendBarsProps {
   points: DailyTrendPoint[];
+  averageExpense?: number;
 }
 
 const idrFormatter = new Intl.NumberFormat("id-ID");
@@ -35,10 +36,11 @@ function formatShortAxisDate(dateStr: string): string {
   return `${parts[2]}/${parts[1]}`;
 }
 
-export function DailyTrendBars({ points }: DailyTrendBarsProps) {
+export function DailyTrendBars({ points, averageExpense }: DailyTrendBarsProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
-  if (points.length === 0) {
+  const maxExpense = Math.max(...points.map((p) => p.expense), 0);
+  if (points.length === 0 || maxExpense === 0) {
     return (
       <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-border bg-cream text-sm text-muted">
         Belum ada pengeluaran pada periode ini
@@ -46,8 +48,11 @@ export function DailyTrendBars({ points }: DailyTrendBarsProps) {
     );
   }
 
-  const maxExpense = Math.max(...points.map((p) => p.expense), 0);
   const scaleMax = maxExpense > 0 ? maxExpense : 1;
+  const avgValue =
+    averageExpense !== undefined
+      ? averageExpense
+      : points.reduce((sum, p) => sum + p.expense, 0) / points.length;
   const peakIndex =
     maxExpense > 0
       ? points.findIndex((p) => p.expense === maxExpense)
@@ -72,9 +77,14 @@ export function DailyTrendBars({ points }: DailyTrendBarsProps) {
     { y: padTop + chartHeight, label: "0" },
   ];
 
+  const avgY =
+    avgValue > 0 && avgValue < scaleMax
+      ? padTop + chartHeight - (avgValue / scaleMax) * chartHeight
+      : null;
+
   return (
     <div className="space-y-4">
-      <div className="flex min-h-7 flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 text-xs">
         {activePoint ? (
           <div className="inline-flex items-center gap-2 rounded-md bg-cream px-2 py-0.5 font-mono tabular-nums">
             <span className="text-muted">
@@ -85,8 +95,8 @@ export function DailyTrendBars({ points }: DailyTrendBarsProps) {
             </span>
           </div>
         ) : (
-          <span className="text-muted">
-            Arahkan kursor atau sentuh batang untuk detail harian
+          <span className="font-mono tabular-nums text-muted">
+            Rata-rata {formatIDR(avgValue)}/hari
           </span>
         )}
         <span className="font-mono tabular-nums text-foreground-secondary">
@@ -122,6 +132,18 @@ export function DailyTrendBars({ points }: DailyTrendBarsProps) {
               </text>
             </g>
           ))}
+
+          {avgY !== null ? (
+            <line
+              x1={0}
+              y1={avgY}
+              x2={chartWidth}
+              y2={avgY}
+              className="stroke-primary/70"
+              strokeWidth={1.25}
+              strokeDasharray="3 3"
+            />
+          ) : null}
 
           {points.map((point, idx) => {
             const ratio = point.expense / scaleMax;

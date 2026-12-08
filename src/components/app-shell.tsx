@@ -31,7 +31,7 @@ interface QuickEntryOpenDetail {
 }
 
 const DESKTOP_NAV_ITEMS = [
-  { href: "/", label: "Ringkasan", icon: LayoutDashboard },
+  { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/transactions", label: "Transaksi", icon: ArrowLeftRight },
   { href: "/budgets", label: "Budget", icon: PieChart },
   { href: "/recurring", label: "Tagihan", icon: CalendarClock },
@@ -250,7 +250,7 @@ export function AppShell({
         <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-center px-2">
           <MobileNavItem
             href="/"
-            label="Ringkasan"
+            label="Dashboard"
             icon={LayoutDashboard}
             active={isActive("/")}
           />
