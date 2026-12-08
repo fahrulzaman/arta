@@ -10,6 +10,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { ActionMenu } from "@/components/action-menu";
 import { getIconComponent } from "@/components/icon-map";
 import { RupiahInput } from "@/components/rupiah-input";
 import { PlanNavTabs } from "@/components/plan-nav-tabs";
@@ -34,6 +35,7 @@ interface CategoryOption {
 
 export default function BudgetPage() {
   const [month, setMonth] = useState("");
+  const [currentMonth, setCurrentMonth] = useState("");
   const [data, setData] = useState<MonthlyBudgetsResult | null>(null);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [loading, setLoading] = useState(true);
@@ -85,7 +87,9 @@ export default function BudgetPage() {
 
   useEffect(() => {
     startTransition(() => {
-      setMonth(getCurrentMonthString());
+      const now = getCurrentMonthString();
+      setMonth(now);
+      setCurrentMonth(now);
     });
   }, []);
 
@@ -246,9 +250,20 @@ export default function BudgetPage() {
         >
           <ChevronLeft className="h-4 w-4 stroke-[1.5]" />
         </button>
-        <span className="text-sm font-semibold text-foreground">
-          {month ? formatMonthID(month) : "Memuat"}
-        </span>
+        <div className="flex flex-col items-center gap-0.5">
+          <span className="text-sm font-semibold text-foreground">
+            {month ? formatMonthID(month) : "Memuat"}
+          </span>
+          {currentMonth && month && month !== currentMonth ? (
+            <button
+              type="button"
+              onClick={() => setMonth(currentMonth)}
+              className="cursor-pointer text-xs font-medium text-primary-dark hover:underline dark:text-primary"
+            >
+              Bulan ini
+            </button>
+          ) : null}
+        </div>
         <button
           type="button"
           disabled={!month}
@@ -316,13 +331,26 @@ export default function BudgetPage() {
           ))}
         </div>
       ) : !data || data.items.length === 0 ? (
-        <div className="flip-card p-10 text-center">
-          <p className="text-sm font-medium text-foreground">
+        <div className="flip-card flex flex-col items-center justify-center p-10 text-center">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-cream text-primary">
+            <Copy className="h-5 w-5 stroke-[1.5]" />
+          </div>
+          <p className="mt-3 text-sm font-medium text-foreground">
             Belum ada budget untuk {month ? formatMonthID(month) : "bulan ini"}
           </p>
           <p className="mt-1 text-xs text-muted">
-            Tambahkan budget kategori atau salin dari bulan lalu
+            Mulai cepat dengan menyalin anggaran bulan sebelumnya, atau tambah
+            satu per satu.
           </p>
+          <button
+            type="button"
+            onClick={() => void handleCopyPrevious()}
+            disabled={copying || !month}
+            className="flip-btn-gold mt-4 inline-flex h-10 cursor-pointer items-center gap-2 px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Copy className="h-4 w-4 stroke-[1.5]" />
+            {copying ? "Menyalin" : "Salin dari bulan lalu"}
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -373,24 +401,22 @@ export default function BudgetPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(item)}
-                      aria-label="Edit budget"
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
-                    >
-                      <Pencil className="h-4 w-4 stroke-[1.5]" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeletingBudget(item)}
-                      aria-label="Hapus budget"
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-coral/10 hover:text-coral-dark dark:hover:text-coral-light"
-                    >
-                      <Trash2 className="h-4 w-4 stroke-[1.5]" />
-                    </button>
-                  </div>
+                  <ActionMenu
+                    label={`Aksi budget ${item.categoryName}`}
+                    items={[
+                      {
+                        label: "Ubah batas",
+                        icon: Pencil,
+                        onSelect: () => openEditModal(item),
+                      },
+                      {
+                        label: "Hapus",
+                        icon: Trash2,
+                        danger: true,
+                        onSelect: () => setDeletingBudget(item),
+                      },
+                    ]}
+                  />
                 </div>
 
                 <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
