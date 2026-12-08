@@ -581,9 +581,8 @@ export default function DompetPage() {
 
             <form onSubmit={handleReconcile} className="space-y-4">
               <p className="text-xs text-muted">
-                Cocokkan saldo Arta dengan saldo asli di rekening/dompet. Isi
-                saldo asli di bawah — selisihnya akan otomatis dicatat sebagai
-                transaksi penyesuaian.
+                Cocokkan saldo Arta dengan saldo asli di rekening/dompet —
+                selisihnya otomatis dicatat sebagai transaksi penyesuaian
               </p>
 
               <div className="rounded-xl border border-border bg-surface-muted p-3">

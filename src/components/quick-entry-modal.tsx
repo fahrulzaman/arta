@@ -484,7 +484,7 @@ function QuickEntryModalContent({
             ) : (
               <p className="text-xs text-muted">
                 Tulis dalam satu baris — nominal, dompet, dan kategori dikenali
-                otomatis.
+                otomatis
               </p>
             )}
 
@@ -500,11 +500,12 @@ function QuickEntryModalContent({
                 ) : null}
                 Simpan
               </button>
-              {parsedQuick.isValid ? (
+              {quickText.trim() ? (
                 <button
                   type="button"
+                  disabled={submitting}
                   onClick={handleApplyToForm}
-                  className="flip-btn-secondary h-10 cursor-pointer px-4 text-sm"
+                  className="flip-btn-secondary h-10 cursor-pointer px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Ubah di form
                 </button>

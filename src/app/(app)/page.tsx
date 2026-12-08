@@ -201,26 +201,28 @@ export default function DashboardPage() {
 
               <div className="flex items-baseline justify-between gap-3 sm:block">
                 <dt className="text-xs font-medium text-muted">Pengeluaran</dt>
-                <dd className="font-mono text-base font-semibold tabular-nums text-coral-dark dark:text-coral-light sm:mt-1">
-                  {formatRupiah(data.periodExpense)}
-                </dd>
-                {data.expenseChangePct !== null ? (
-                  <p
-                    className={`hidden font-mono text-xs font-medium tabular-nums sm:mt-1 sm:block ${
-                      data.expenseChangePct > 0
-                        ? "text-coral-dark dark:text-coral-light"
-                        : data.expenseChangePct < 0
-                          ? "text-positive"
-                          : "text-muted"
-                    }`}
-                  >
-                    {formatChangePct(data.expenseChangePct)}
-                  </p>
-                ) : (
-                  <p className="hidden text-xs text-muted sm:mt-1 sm:block">
-                    Belum ada pembanding
-                  </p>
-                )}
+                <div className="text-right sm:text-left">
+                  <dd className="font-mono text-base font-semibold tabular-nums text-coral-dark dark:text-coral-light sm:mt-1">
+                    {formatRupiah(data.periodExpense)}
+                  </dd>
+                  {data.expenseChangePct !== null ? (
+                    <p
+                      className={`font-mono text-xs font-medium tabular-nums sm:mt-1 ${
+                        data.expenseChangePct > 0
+                          ? "text-coral-dark dark:text-coral-light"
+                          : data.expenseChangePct < 0
+                            ? "text-positive"
+                            : "text-muted"
+                      }`}
+                    >
+                      {formatChangePct(data.expenseChangePct)}
+                    </p>
+                  ) : (
+                    <p className="hidden text-xs text-muted sm:mt-1 sm:block">
+                      Belum ada pembanding
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="flex items-baseline justify-between gap-3 sm:block">
@@ -348,7 +350,9 @@ export default function DashboardPage() {
                       </p>
                       <p className="mt-1 text-xs text-muted">
                         {data.lupaDicatatCount} penyesuaian saldo ·{" "}
-                        {formatRupiah(data.lupaDicatatTotal)}
+                        <span className="font-mono tabular-nums">
+                          {formatRupiah(data.lupaDicatatTotal)}
+                        </span>
                       </p>
                     </div>
                     <ArrowUpRight className="h-4 w-4 shrink-0 stroke-[1.5] text-coral" />

@@ -40,7 +40,7 @@ interface CategoryOption {
 
 const PERIOD_OPTIONS: Array<{ value: PeriodPreset; label: string }> = [
   { value: "this_month", label: "Bulan ini" },
-  { value: "since_last_income", label: "Sejak pemasukan terakhir" },
+  { value: "since_last_income", label: "Sejak gajian" },
   { value: "last_30_days", label: "30 hari" },
   { value: "last_7_days", label: "7 hari" },
   { value: "last_month", label: "Bulan lalu" },
@@ -335,7 +335,7 @@ function TransaksiContent() {
       {/* Filter Bar: 1 baris + panel collapsible */}
       <div className="flip-card space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-0 flex-1">
+          <div className="relative min-w-[160px] flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 stroke-[1.5] text-muted" />
             <input
               type="text"
@@ -350,7 +350,7 @@ function TransaksiContent() {
             value={preset}
             onChange={(e) => setPreset(e.target.value as PeriodPreset)}
             aria-label="Filter periode"
-            className="flip-input h-10 px-3 text-sm"
+            className="flip-input h-10 shrink-0 px-3 text-sm"
           >
             {PERIOD_OPTIONS.map((p) => (
               <option key={p.value} value={p.value}>
@@ -575,7 +575,18 @@ function TransaksiContent() {
                   return (
                     <div
                       key={tx.id}
+                      role="button"
+                      tabIndex={0}
                       onClick={() => openEditModal(tx)}
+                      onKeyDown={(e) => {
+                        if (
+                          e.target === e.currentTarget &&
+                          (e.key === "Enter" || e.key === " ")
+                        ) {
+                          e.preventDefault();
+                          openEditModal(tx);
+                        }
+                      }}
                       className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-surface-muted/60"
                     >
                       <div className="flex min-w-0 items-center gap-3">

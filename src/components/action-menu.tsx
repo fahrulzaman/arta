@@ -63,14 +63,27 @@ export function ActionMenu({
     if (!button) return;
     const rect = button.getBoundingClientRect();
     const menuWidth = menu?.offsetWidth ?? 200;
+    const menuHeight = menu?.offsetHeight ?? items.length * 36 + 12;
     const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
     const margin = 8;
+    const bottomInset = viewportWidth < 768 ? 72 : margin;
 
     let left = align === "end" ? rect.right - menuWidth : rect.left;
     left = Math.max(margin, Math.min(left, viewportWidth - menuWidth - margin));
 
-    setPosition({ top: rect.bottom + 6, left });
-  }, [align]);
+    const spaceBelow = viewportHeight - bottomInset - (rect.bottom + 6);
+    const spaceAbove = rect.top - 6 - margin;
+    const top =
+      spaceBelow < menuHeight && spaceAbove >= menuHeight
+        ? rect.top - 6 - menuHeight
+        : Math.max(
+            margin,
+            Math.min(rect.bottom + 6, viewportHeight - menuHeight - bottomInset)
+          );
+
+    setPosition({ top, left });
+  }, [align, items.length]);
 
   useLayoutEffect(() => {
     if (!open) return;

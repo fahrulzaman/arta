@@ -419,7 +419,7 @@ export default function PengaturanPage() {
           </a>
         </div>
 
-        <div className="flip-divider my-4 border-t border-dashed border-border py-0" />
+        <div className="my-4 border-t border-dashed border-border" />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>

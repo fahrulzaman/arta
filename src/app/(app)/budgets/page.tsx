@@ -218,15 +218,17 @@ export default function BudgetPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleCopyPrevious}
-            disabled={copying || !month}
-            className="flip-btn-secondary inline-flex h-10 cursor-pointer items-center gap-2 px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Copy className="h-4 w-4 stroke-[1.5] text-primary" />
-            {copying ? "Menyalin" : "Salin dari bulan lalu"}
-          </button>
+          {loading || !data || data.items.length > 0 ? (
+            <button
+              type="button"
+              onClick={handleCopyPrevious}
+              disabled={copying || !month}
+              className="flip-btn-secondary inline-flex h-10 cursor-pointer items-center gap-2 px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Copy className="h-4 w-4 stroke-[1.5] text-primary" />
+              {copying ? "Menyalin" : "Salin dari bulan lalu"}
+            </button>
+          ) : null}
 
           <button
             type="button"
@@ -340,7 +342,7 @@ export default function BudgetPage() {
           </p>
           <p className="mt-1 text-xs text-muted">
             Mulai cepat dengan menyalin anggaran bulan sebelumnya, atau tambah
-            satu per satu.
+            satu per satu
           </p>
           <button
             type="button"
