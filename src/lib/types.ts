@@ -103,6 +103,24 @@ export interface MonthlyBudgetsResult {
   safeDailyBudget: number;
 }
 
+export interface DashboardBudgetSummary {
+  totalLimit: number;
+  totalSpent: number;
+  remainingAmount: number;
+  percentage: number;
+  remainingDaysInMonth: number;
+  safeDailyBudget: number;
+  count: number;
+}
+
+export interface DashboardRecurringSummary {
+  monthlyFixedEstimate: number;
+  activeCount: number;
+  overdueCount: number;
+  dueSoonCount: number;
+  nextBill: RecurringBillWithRelations | null;
+}
+
 export interface DashboardSummary {
   range: ResolvedDateRange;
   totalBalance: number;
@@ -110,6 +128,9 @@ export interface DashboardSummary {
   periodIncome: number;
   periodExpense: number;
   netCashflow: number;
+  dailyBurnRate: number;
+  runwayDays: number | null;
+  elapsedDays: number;
   lupaDicatatTotal: number;
   lupaDicatatCount: number;
   previousExpense: number;
@@ -117,9 +138,11 @@ export interface DashboardSummary {
   categoryBreakdown: CategoryBreakdownItem[];
   dailyTrend: DailyTrendPoint[];
   topExpenses: TransactionWithRelations[];
+  budgetSummary: DashboardBudgetSummary;
   criticalBudgets: BudgetStatusItem[];
   recentTransactions: TransactionWithRelations[];
   lastIncomeDate: string | null;
+  recurringSummary: DashboardRecurringSummary;
   upcomingBills: RecurringBillWithRelations[];
 }
 

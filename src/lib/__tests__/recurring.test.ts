@@ -368,6 +368,8 @@ describe("recurring bills DB integration", () => {
     expect(dashBefore.upcomingBills).toHaveLength(1);
     expect(dashBefore.upcomingBills[0].id).toBe(billId);
     expect(dashBefore.upcomingBills[0].status).toBe("due_soon");
+    expect(dashBefore.recurringSummary.activeCount).toBeGreaterThanOrEqual(1);
+    expect(dashBefore.recurringSummary.nextBill?.id).toBe(billId);
 
     // Pay recurring bill with edited amount (350_000 instead of 300_000)
     const payResult = await payRecurringBill(

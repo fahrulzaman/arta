@@ -256,6 +256,18 @@ describe("finance-flow integration", () => {
     expect(summaryA.lupaDicatatTotal).toBe(50_000);
     expect(summaryA.lupaDicatatCount).toBe(1);
     expect(summaryA.criticalBudgets).toHaveLength(1);
+    expect(summaryA.elapsedDays).toBe(10);
+    expect(summaryA.dailyBurnRate).toBe(Math.round(summaryA.periodExpense / 10));
+    expect(summaryA.runwayDays).toBe(Math.floor(4_900_000 / summaryA.dailyBurnRate));
+    expect(summaryA.dailyTrend).toHaveLength(10);
+    expect(summaryA.dailyTrend[0].date).toBe("2026-04-01");
+    expect(summaryA.dailyTrend[9].date).toBe("2026-04-10");
+    expect(summaryA.budgetSummary.count).toBe(1);
+    expect(summaryA.budgetSummary.totalLimit).toBe(180_000);
+    expect(summaryA.budgetSummary.totalSpent).toBe(150_000);
+    expect(summaryA.budgetSummary.percentage).toBe(83);
+    expect(summaryA.recurringSummary.activeCount).toBe(0);
+    expect(summaryA.recurringSummary.nextBill).toBeNull();
 
     // Strict 2-user isolation
     const txB = await getTransactionsForUser(userB, {}, db);

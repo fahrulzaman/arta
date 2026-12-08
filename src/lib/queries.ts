@@ -24,6 +24,8 @@ import type {
   BudgetStatusItem,
   CategoryBreakdownItem,
   DailyTrendPoint,
+  DashboardBudgetSummary,
+  DashboardRecurringSummary,
   DashboardSummary,
   MonthlyBudgetsResult,
   RecurringBillWithRelations,
@@ -31,6 +33,35 @@ import type {
   TransactionWithRelations,
   WalletWithBalance,
 } from "./types";
+
+function parseUtcDateMs(dateStr: string): number {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return Date.UTC(y, (m || 1) - 1, d || 1);
+}
+
+function diffDaysInclusive(from: string, to: string): number {
+  if (to < from) return 1;
+  return Math.max(
+    1,
+    Math.round((parseUtcDateMs(to) - parseUtcDateMs(from)) / 86_400_000) + 1
+  );
+}
+
+function listDatesInRange(from: string, to: string): string[] {
+  if (to < from) return [];
+  const dates: string[] = [];
+  let cursor = parseUtcDateMs(from);
+  const end = parseUtcDateMs(to);
+  while (cursor <= end) {
+    const d = new Date(cursor);
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(d.getUTCDate()).padStart(2, "0");
+    dates.push(`${y}-${m}-${day}`);
+    cursor += 86_400_000;
+  }
+  return dates;
+}
 
 export async function getWalletsWithBalances(
   userId: string,
@@ -405,9 +436,28 @@ export async function getDashboardSummary(
     }))
     .sort((a, b) => b.total - a.total);
 
-  const dailyTrend = Array.from(dailyMap.values()).sort((a, b) =>
-    a.date.localeCompare(b.date)
-  );
+  const rangeDays = diffDaysInclusive(range.from, range.to);
+  const dailyTrend: DailyTrendPoint[] =
+    rangeDays <= 62 && range.from <= range.to
+      ? listDatesInRange(range.from, range.to).map(
+          (date) => dailyMap.get(date) ?? { date, income: 0, expense: 0 }
+        )
+      : Array.from(dailyMap.values()).sort((a, b) =>
+          a.date.localeCompare(b.date)
+        );
+
+  const todayStr = rangeParams.today || getTodayDateString();
+  const elapsedEnd = range.to < todayStr ? range.to : todayStr;
+  const elapsedDays =
+    elapsedEnd < range.from ? 1 : diffDaysInclusive(range.from, elapsedEnd);
+  const dailyBurnRate =
+    periodExpense > 0 ? Math.round(periodExpense / elapsedDays) : 0;
+  const runwayDays =
+    dailyBurnRate > 0
+      ? totalBalance > 0
+        ? Math.floor(totalBalance / dailyBurnRate)
+        : 0
+      : null;
 
   const topExpenses = [...expenses]
     .sort((a, b) => b.amount - a.amount)
@@ -419,7 +469,34 @@ export async function getDashboardSummary(
       ? Math.round(((periodExpense - previousExpense) / previousExpense) * 100)
       : null;
 
+  const budgetSummary: DashboardBudgetSummary = {
+    totalLimit: monthlyBudgets.totalLimit,
+    totalSpent: monthlyBudgets.totalSpent,
+    remainingAmount: monthlyBudgets.totalLimit - monthlyBudgets.totalSpent,
+    percentage:
+      monthlyBudgets.totalLimit > 0
+        ? Math.round(
+            (monthlyBudgets.totalSpent / monthlyBudgets.totalLimit) * 100
+          )
+        : 0,
+    remainingDaysInMonth: monthlyBudgets.remainingDaysInMonth,
+    safeDailyBudget: monthlyBudgets.safeDailyBudget,
+    count: monthlyBudgets.items.length,
+  };
+
   const criticalBudgets = monthlyBudgets.items.filter((b) => b.percentage >= 80);
+
+  const activeBillsSorted = recurringSummary.bills
+    .filter((b) => b.isActive)
+    .sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate));
+  const dashboardRecurringSummary: DashboardRecurringSummary = {
+    monthlyFixedEstimate: recurringSummary.monthlyFixedEstimate,
+    activeCount: recurringSummary.activeCount,
+    overdueCount: recurringSummary.overdueCount,
+    dueSoonCount: recurringSummary.dueSoonCount,
+    nextBill: activeBillsSorted[0] ?? null,
+  };
+
   const upcomingBills = recurringSummary.bills
     .filter(
       (b) =>
@@ -437,6 +514,9 @@ export async function getDashboardSummary(
     periodIncome,
     periodExpense,
     netCashflow: periodIncome - periodExpense,
+    dailyBurnRate,
+    runwayDays,
+    elapsedDays,
     lupaDicatatTotal,
     lupaDicatatCount,
     previousExpense,
@@ -444,9 +524,11 @@ export async function getDashboardSummary(
     categoryBreakdown,
     dailyTrend,
     topExpenses,
+    budgetSummary,
     criticalBudgets,
     recentTransactions,
     lastIncomeDate,
+    recurringSummary: dashboardRecurringSummary,
     upcomingBills,
   };
 }
