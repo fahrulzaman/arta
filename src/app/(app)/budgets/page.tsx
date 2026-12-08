@@ -334,8 +334,8 @@ export default function BudgetPage() {
         </div>
       ) : !data || data.items.length === 0 ? (
         <div className="flip-card flex flex-col items-center justify-center p-10 text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-cream text-primary">
-            <Copy className="h-5 w-5 stroke-[1.5]" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-cream text-primary">
+            <Copy className="h-4 w-4 stroke-[1.5]" />
           </div>
           <p className="mt-3 text-sm font-medium text-foreground">
             Belum ada budget untuk {month ? formatMonthID(month) : "bulan ini"}
@@ -393,7 +393,7 @@ export default function BudgetPage() {
                       <h3 className="text-sm font-medium text-foreground">
                         {item.categoryName}
                       </h3>
-                      <p className="mt-0.5 font-mono text-xs tabular-nums text-muted">
+                      <p className="mt-1 font-mono text-xs tabular-nums text-muted">
                         {formatRupiah(item.spentAmount)} /{" "}
                         {formatRupiah(item.limitAmount)}
                       </p>

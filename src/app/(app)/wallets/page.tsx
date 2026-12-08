@@ -298,19 +298,16 @@ export default function DompetPage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted">
-                      <Icon className="h-4 w-4 stroke-[1.5]" />
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+                      <Icon
+                        className="h-4 w-4 stroke-[1.5]"
+                        style={{ color: wallet.color }}
+                      />
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="h-2 w-2 rounded-full"
-                          style={{ backgroundColor: wallet.color }}
-                        />
-                        <h3 className="text-sm font-medium text-foreground">
-                          {wallet.name}
-                        </h3>
-                      </div>
+                      <h3 className="text-sm font-medium text-foreground">
+                        {wallet.name}
+                      </h3>
                       <span className="text-xs text-muted">
                         {WALLET_TYPE_LABELS[wallet.type]}
                       </span>
@@ -384,19 +381,16 @@ export default function DompetPage() {
                     className="flip-card flex items-center justify-between p-4 opacity-80"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted">
-                        <Icon className="h-4 w-4 stroke-[1.5]" />
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+                        <Icon
+                          className="h-4 w-4 stroke-[1.5]"
+                          style={{ color: wallet.color }}
+                        />
                       </div>
                       <div>
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ backgroundColor: wallet.color }}
-                          />
-                          <p className="text-sm font-semibold text-foreground">
-                            {wallet.name}
-                          </p>
-                        </div>
+                        <p className="text-sm font-semibold text-foreground">
+                          {wallet.name}
+                        </p>
                         <p className="font-mono text-xs tabular-nums text-muted">
                           {formatRupiah(wallet.currentBalance)}
                         </p>
@@ -499,13 +493,20 @@ export default function DompetPage() {
                         key={opt.value}
                         type="button"
                         onClick={() => setFormIcon(opt.value)}
-                        className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                        className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
                           formIcon === opt.value
                             ? "border-primary bg-primary-bg text-primary-dark dark:text-primary"
                             : "border-border text-foreground hover:bg-surface-muted"
                         }`}
                       >
-                        <Icon className="h-4 w-4 stroke-[1.5]" />
+                        <Icon
+                          className="h-4 w-4 stroke-[1.5]"
+                          style={
+                            formIcon === opt.value
+                              ? { color: formColor }
+                              : undefined
+                          }
+                        />
                         {opt.label}
                       </button>
                     );
@@ -524,7 +525,7 @@ export default function DompetPage() {
                       type="button"
                       onClick={() => setFormColor(c)}
                       aria-label={`Pilih warna ${c}`}
-                      className={`h-7 w-7 cursor-pointer rounded-full border border-transparent ${
+                      className={`h-8 w-8 cursor-pointer rounded-full border border-transparent ${
                         formColor === c
                           ? "ring-2 ring-foreground ring-offset-2 ring-offset-surface"
                           : ""
@@ -589,7 +590,7 @@ export default function DompetPage() {
                 <p className="text-xs text-muted">
                   Saldo tercatat di Arta ({reconcilingWallet.name})
                 </p>
-                <p className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-foreground">
+                <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">
                   {formatRupiah(reconcilingWallet.currentBalance)}
                 </p>
               </div>

@@ -372,7 +372,7 @@ function TransaksiContent() {
             <SlidersHorizontal className="h-4 w-4 stroke-[1.5]" />
             Filter
             {advancedFilterCount > 0 ? (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-dark px-1 font-mono text-xs tabular-nums text-white dark:bg-primary dark:text-[#0e1c1c]">
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-md bg-primary-dark px-1 font-mono text-xs tabular-nums text-white dark:bg-primary dark:text-[#0e1c1c]">
                 {advancedFilterCount}
               </span>
             ) : null}
@@ -880,9 +880,9 @@ function FilterChip({
         type="button"
         onClick={onClear}
         aria-label={`Hapus filter ${label}`}
-        className="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full hover:bg-primary/20"
+        className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full hover:bg-primary/20"
       >
-        <X className="h-3 w-3 stroke-[2]" />
+        <X className="h-4 w-4 stroke-[1.5]" />
       </button>
     </span>
   );

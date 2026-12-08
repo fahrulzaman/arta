@@ -186,7 +186,7 @@ export default function DashboardPage() {
                 className="mt-2 inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary-dark hover:underline dark:text-primary"
               >
                 {data.wallets.length} dompet aktif
-                <ArrowUpRight className="h-3.5 w-3.5 stroke-[1.5]" />
+                <ArrowUpRight className="h-4 w-4 stroke-[1.5]" />
               </Link>
             </div>
 
@@ -477,7 +477,7 @@ export default function DashboardPage() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setAnalyticsTab(tab.key)}
-                        className={`h-7 cursor-pointer rounded-md px-2.5 text-xs font-medium transition-colors ${
+                        className={`h-8 cursor-pointer rounded-md px-3 text-xs font-medium transition-colors ${
                           active
                             ? "bg-primary-dark text-white dark:bg-primary dark:text-[#0e1c1c]"
                             : "text-foreground-secondary hover:text-foreground"

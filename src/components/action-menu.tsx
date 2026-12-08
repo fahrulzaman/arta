@@ -160,7 +160,7 @@ export function ActionMenu({
             ref={menuRef}
             role="menu"
             style={{ top: position.top, left: position.left }}
-            className="flip-modal fixed z-[60] min-w-48 overflow-hidden p-1"
+            className="flip-modal fixed z-[60] min-w-48 overflow-hidden !rounded-xl p-1.5"
             onClick={(event) => event.stopPropagation()}
           >
             {items.map((item) => {

@@ -438,12 +438,12 @@ function QuickEntryModalContent({
                 }
               }}
               placeholder='Contoh: "kemarin kopi 25rb gopay" atau "tf 500rb bank ke tunai"'
-              className="flip-input h-11 w-full px-3 text-sm"
+              className="flip-input h-10 w-full px-3 text-sm"
             />
 
             {quickText.trim() ? (
               <div className="rounded-xl border border-dashed border-primary/40 bg-primary-bg/60 p-3">
-                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="rounded-md border border-border bg-surface px-2 py-1 font-medium text-foreground">
                     {TYPE_LABELS[parsedQuick.type]}
                   </span>
@@ -471,7 +471,7 @@ function QuickEntryModalContent({
                   )}
                   {parsedQuick.date ? (
                     <span className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary-bg px-2 py-1 font-medium text-primary-dark dark:text-primary">
-                      <Calendar className="h-3.5 w-3.5 stroke-[1.5]" />
+                      <Calendar className="h-4 w-4 stroke-[1.5]" />
                       {formatShortDateID(parsedQuick.date)}
                     </span>
                   ) : null}
@@ -570,6 +570,7 @@ function QuickEntryModalContent({
                 <div className="flex flex-wrap gap-2">
                   {wallets.map((w) => {
                     const selected = walletId === w.id;
+                    const Icon = getIconComponent(w.icon);
                     return (
                       <button
                         key={w.id}
@@ -581,9 +582,9 @@ function QuickEntryModalContent({
                             : "border-border bg-surface text-foreground hover:border-primary/50 hover:bg-cream"
                         }`}
                       >
-                        <span
-                          className="h-2 w-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: w.color }}
+                        <Icon
+                          className="h-4 w-4 shrink-0 stroke-[1.5]"
+                          style={{ color: w.color }}
                         />
                         <span className="truncate">{w.name}</span>
                       </button>
@@ -604,6 +605,7 @@ function QuickEntryModalContent({
                     .filter((w) => w.id !== walletId)
                     .map((w) => {
                       const selected = toWalletId === w.id;
+                      const Icon = getIconComponent(w.icon);
                       return (
                         <button
                           key={w.id}
@@ -615,9 +617,9 @@ function QuickEntryModalContent({
                               : "border-border bg-surface text-foreground hover:border-primary/50 hover:bg-cream"
                           }`}
                         >
-                          <span
-                            className="h-2 w-2 shrink-0 rounded-full"
-                            style={{ backgroundColor: w.color }}
+                          <Icon
+                            className="h-4 w-4 shrink-0 stroke-[1.5]"
+                            style={{ color: w.color }}
                           />
                           <span className="truncate">{w.name}</span>
                         </button>
@@ -681,13 +683,13 @@ function QuickEntryModalContent({
                 type="button"
                 onClick={() => setDateOpen((prev) => !prev)}
                 aria-expanded={dateOpen}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-primary-dark hover:underline dark:text-primary"
+                className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-primary-dark hover:underline dark:text-primary"
               >
-                <Calendar className="h-3.5 w-3.5 stroke-[1.5]" />
+                <Calendar className="h-4 w-4 stroke-[1.5]" />
                 Tanggal: {dateLabel}
                 <span className="text-muted">· {dateOpen ? "Tutup" : "Ubah"}</span>
                 <ChevronDown
-                  className={`h-3.5 w-3.5 stroke-[1.5] transition-transform ${
+                  className={`h-4 w-4 stroke-[1.5] transition-transform ${
                     dateOpen ? "rotate-180" : ""
                   }`}
                 />

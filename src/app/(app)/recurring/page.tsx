@@ -504,7 +504,7 @@ function RecurringPageContent() {
             Tagihan rutin &amp; langganan
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Pantau jadwal bayar bulanan, mingguan, dan tahunan Anda
+            Jadwal bayar bulanan, mingguan, dan tahunan
           </p>
         </div>
 
@@ -525,7 +525,7 @@ function RecurringPageContent() {
             <dt className="text-xs font-medium text-muted">
               Estimasi beban bulanan
             </dt>
-            <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+            <dd className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
               {formatRupiah(data?.monthlyFixedEstimate ?? 0)}
             </dd>
             <p className="mt-1 text-xs text-muted">
@@ -537,7 +537,7 @@ function RecurringPageContent() {
             <dt className="text-xs font-medium text-muted">
               Perlu dibayar segera
             </dt>
-            <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+            <dd className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
               {dueSoonTotal}{" "}
               <span className="text-sm font-medium text-muted">tagihan</span>
             </dd>
@@ -549,7 +549,7 @@ function RecurringPageContent() {
 
           <div className="min-w-0 sm:pl-4">
             <dt className="text-xs font-medium text-muted">Tagihan aktif</dt>
-            <dd className="mt-1.5 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+            <dd className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight text-foreground">
               {data?.activeCount ?? 0}{" "}
               <span className="text-sm font-medium text-muted">tagihan</span>
             </dd>
@@ -596,7 +596,7 @@ function RecurringPageContent() {
       ) : activeBills.length === 0 ? (
         <div className="flip-card flex flex-col items-center justify-center p-10 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-bg text-primary">
-            <CalendarClock className="h-5 w-5 stroke-[1.5]" />
+            <CalendarClock className="h-4 w-4 stroke-[1.5]" />
           </div>
           <p className="mt-4 text-sm font-semibold text-foreground">
             Belum ada tagihan rutin aktif
@@ -619,6 +619,7 @@ function RecurringPageContent() {
           {activeBills.map((bill) => {
             const badge = getStatusBadge(bill.status, bill.daysUntilDue);
             const isBusy = busyId === bill.id;
+            const WalletIcon = getIconComponent(bill.walletIcon);
 
             return (
               <div
@@ -653,17 +654,17 @@ function RecurringPageContent() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground-secondary">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span
-                          className="h-2 w-2 rounded-full"
-                          style={{ backgroundColor: bill.walletColor }}
+                      <span className="inline-flex items-center gap-2">
+                        <WalletIcon
+                          className="h-4 w-4 shrink-0 stroke-[1.5]"
+                          style={{ color: bill.walletColor }}
                         />
                         {bill.walletName}
                       </span>
                       {bill.categoryName && (() => {
                         const CategoryIcon = getIconComponent(bill.categoryIcon);
                         return (
-                          <span className="inline-flex items-center gap-1.5">
+                          <span className="inline-flex items-center gap-2">
                             <CategoryIcon
                               className="h-4 w-4 shrink-0 stroke-[1.5]"
                               style={{
@@ -687,12 +688,12 @@ function RecurringPageContent() {
                       {formatRupiah(bill.amount)}
                     </p>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => openPayModal(bill)}
-                        className="flip-btn-teal inline-flex h-9 cursor-pointer items-center gap-1.5 px-4 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flip-btn-teal inline-flex h-9 cursor-pointer items-center gap-2 px-4 text-xs disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <Check className="h-4 w-4 stroke-[1.5]" />
                         Bayar
@@ -789,7 +790,7 @@ function RecurringPageContent() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleToggleActive(bill)}
-                        className="flip-btn-teal inline-flex h-8 cursor-pointer items-center gap-1.5 px-3.5 text-xs disabled:opacity-50"
+                        className="flip-btn-teal inline-flex h-8 cursor-pointer items-center gap-2 px-3 text-xs disabled:opacity-50"
                       >
                         <Play className="h-4 w-4 stroke-[1.5]" />
                         Aktifkan
